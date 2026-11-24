@@ -57,6 +57,7 @@ h1 span{color:var(--c)}
 .empty{padding:50px 20px;text-align:center;color:var(--m);background:var(--s1);border:1px dashed var(--line2);border-radius:14px}
 a{color:var(--c)}
 .hide{display:none!important}
+.vip{display:inline-flex;align-items:center;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;padding:6px 10px;border-radius:999px;border:1px solid #34d39966;background:#34d39914;color:var(--ok);text-transform:uppercase}
 @media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.order summary{grid-template-columns:1fr auto}.order summary .oid{grid-column:1/-1}.body{grid-template-columns:1fr}}
 </style>
 <meta name="description" content="QUEENEE admin.">
@@ -72,7 +73,7 @@ a{color:var(--c)}
   <div id="app" class="hide">
     <div class="top">
       <h1>QUEEN<span>EE</span> orders</h1>
-      <div style="display:flex;gap:10px"><button class="btn" id="refresh">Refresh</button><button class="btn" id="csv">Download CSV</button><button class="btn" id="out">Lock</button></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="vip" data-hsw-vip>VIP · Owner</span><button class="btn" id="refresh">Refresh</button><button class="btn" id="csv">Download CSV</button><button class="btn" id="out">Lock</button></div>
     </div>
     <div class="stats" id="stats"></div>
     <div class="bar">
@@ -88,11 +89,11 @@ a{color:var(--c)}
   const STATUS={new:'Signed up, not paid',checkout_started:'Started paying',payment_reported:'Says they paid',paid:'Paid',in_progress:'Building',delivered:'Delivered',canceled:'Canceled'};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt=n=>'$'+Number(n||0).toLocaleString('en-US');
-  let key='',orders=[];
+  let key='',orders=[],owner=null; // owner: PIN session token from the Owner login tab (the backend re-checks it)
   try{key=sessionStorage.getItem('queenee_key')||''}catch(e){}
 
   async function api(body){
-    const r=await fetch(C.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,key})});
+    const r=await fetch(C.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(owner?{...body,ownerToken:owner}:{...body,key})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw Object.assign(Error(d.error||'Request failed'),{status:r.status});
     return d;
@@ -137,7 +138,7 @@ a{color:var(--c)}
   $('#fs').innerHTML+=Object.keys(STATUS).map(s=>'<option value="'+s+'">'+STATUS[s]+'</option>').join('');
   $('#q').oninput=render;$('#fs').onchange=render;
   $('#refresh').onclick=()=>load().catch(e=>alert(e.message));
-  $('#out').onclick=()=>{key='';try{sessionStorage.removeItem('queenee_key')}catch(e){}location.reload()};
+  $('#out').onclick=()=>{key='';try{sessionStorage.removeItem('queenee_key')}catch(e){}if(owner&&window.hswOwner){window.hswOwner.signOut();return}location.reload()};
   $('#list').addEventListener('click',async e=>{
     if(!e.target.classList.contains('save'))return;
     const box=e.target.closest('.order'),id=box.dataset.id,status=box.querySelector('.st').value,msg=box.querySelector('.msg');
@@ -156,9 +157,19 @@ a{color:var(--c)}
     try{await load();try{sessionStorage.setItem('queenee_key',key)}catch(x){}}
     catch(x){$('#lerr').textContent=x.status===401?'That key is not right.':x.message}
   });
-  if(key)load().catch(()=>{key=''});
+  function lock(){$('#app').classList.add('hide');$('#login').classList.remove('hide');orders=[]}
+  window.addEventListener('hsw-owner',e=>{
+    owner=e.detail&&e.detail.owner?e.detail.token:null;
+    if(owner)load().catch(x=>{$('#lerr').textContent=x.message});
+    else if(key)load().catch(()=>{key='';lock()});
+    else lock();
+  });
+  document.addEventListener('DOMContentLoaded',()=>{
+    const r=window.HSW_OWNER_READY;
+    if(r)r.then(ok=>{if(!ok&&key)load().catch(()=>{key=''})});else if(key)load().catch(()=>{key=''});
+  });
 })();
 </script>
-<script src="owner-login.js" defer></script>
+<script src="owner-login.js?v=3" defer></script>
 </body>
 </html>

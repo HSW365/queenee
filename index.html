@@ -45,6 +45,11 @@ h1,h2,h3{font-family:'Barlow Condensed',Inter,sans-serif;text-transform:uppercas
 .logo span{color:var(--c)}
 .navl{display:flex;gap:28px;font-size:14px;color:var(--m)}
 .navl a:hover{color:var(--t)}
+.navr{display:flex;align-items:center;gap:14px}
+.ownl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--m);background:none;border:0;cursor:pointer;padding:6px 2px;font-family:inherit}
+.ownl:hover{color:var(--t)}
+html.hsw-owner .ownl{color:#34d399}
+@media(max-width:520px){.ownl span{display:none}}
 
 /* hero */
 .hero{position:relative;padding:84px 0 0;overflow:hidden}
@@ -349,7 +354,8 @@ textarea.field{min-height:84px;resize:vertical}
 <nav class="nav"><div class="w">
   <a class="logo" href="#top">QUEEN<span>EE</span></a>
   <div class="navl"><a href="#who">Who it's for</a><a href="#calltwin">CallTwin</a><a href="#voice">Voice AI</a><a href="#video">Video platform</a><a href="#pricing">Packages</a><a href="#faq">FAQ</a></div>
-  <button class="btn btn-p" data-open style="padding:11px 18px;font-size:14px">Sign up</button>
+  <div class="navr"><button class="ownl owner-login" type="button" id="ownBtn" aria-label="Owner login"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Owner login</span></button>
+  <button class="btn btn-p" data-open style="padding:11px 18px;font-size:14px">Sign up</button></div>
 </div></nav>
 
 <header class="hero" id="top"><div class="w">
@@ -703,7 +709,7 @@ textarea.field{min-height:84px;resize:vertical}
   const C=window.QUEENEE, P=C.prices, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const fmt=n=>'$'+Number(n).toLocaleString('en-US');
   const today=P.website+P.addon;
-  let plan='website', order=null;
+  let plan='website', order=null, OWNER=null; // OWNER: PIN session token from the Owner login tab (the backend re-checks it)
   const VP=P.voice||997, VMIN=P.voiceMinutes||5000, VDP=P.video||146;
 
   // hero waveform
@@ -744,6 +750,14 @@ textarea.field{min-height:84px;resize:vertical}
     $('#due').textContent=fmt(VD?VDP:V?VP:p==='bundle'?today:P.website);
     $('#later').textContent=VD?'Then '+fmt(VDP)+' a month. Cancel anytime.':V?'Then '+fmt(VP)+' a month. Cancel anytime.':p==='bundle'?'Then '+fmt(P.addon)+'/month for '+P.addonMonths+' months.':'No recurring charges.';
     $('#termsText').textContent=VD?'I understand the Video Platform is '+fmt(VDP)+' a month, the first month is due today, and I can cancel the monthly anytime.':V?'I understand the Voice AI Agent is '+fmt(VP)+' a month with '+VMIN.toLocaleString('en-US')+' minutes included, the first month is due today, and I can cancel the monthly anytime.':'I understand the website is a one-time '+fmt(P.website)+' build'+(p==='bundle'?' and CallTwin is '+fmt(P.addon)+' today plus '+fmt(P.addon)+' a month for '+P.addonMonths+' months.':'.');
+    if(OWNER){
+      $('#chosenName').textContent+=' · VIP · Owner';
+      $('#due').textContent='Free';
+      $('#later').textContent='VIP · Owner: every package is free for you.';
+      $('#termsText').textContent='VIP · Owner order: no payment due.';
+      $('#terms').checked=true;
+      $('#submitBtn').textContent='Save my free order';
+    }else $('#submitBtn').textContent='Save and choose how to pay';
     $('#err').style.display='none';
   }
   const L={
@@ -784,6 +798,7 @@ textarea.field{min-height:84px;resize:vertical}
     const bad=m=>{err.textContent=m;err.style.display='block';err.scrollIntoView({block:'center',behavior:'smooth'})};
     err.style.display='none';
     const body={action:'order',plan,clientType:form.clientType.value,siteType:form.siteType.value,currentUrl:v('currentUrl'),projectName:v('projectName'),category:v('category'),links:v('links'),location:v('location'),goal:v('goal'),name:v('name'),phone:v('phone'),email:v('email'),notes:v('notes'),company_website:f.company_website.value};
+    if(OWNER)body.ownerToken=OWNER;
     if(!body.projectName||!body.name||!body.email)return bad('The name for the site, your name and your email are required.');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email))return bad('Enter a valid email address.');
     if(body.siteType==='rebuild'&&!body.currentUrl)return bad('Enter your current website address, or choose "I need a new website".');
@@ -794,7 +809,7 @@ textarea.field{min-height:84px;resize:vertical}
       order={id:d.id,token:d.token,amount:d.amountDue,email:body.email,plan:d.plan,pay:d.payment,comp:d.comp};
       if(d.comp)finish('comp');else payStep();
     }catch(x){bad(x.message)}
-    finally{btn.disabled=false;btn.textContent='Save and choose how to pay'}
+    finally{btn.disabled=false;btn.textContent=OWNER?'Save my free order':'Save and choose how to pay'}
   });
 
   function payStep(){
@@ -817,7 +832,7 @@ textarea.field{min-height:84px;resize:vertical}
   function finish(kind){
     order.done=true;
     const o=order;
-    $('#doneTag').textContent=kind==='comp'?'OWNER ORDER':'PAYMENT REPORTED';
+    $('#doneTag').textContent=kind==='comp'?(OWNER?'VIP · OWNER ORDER':'OWNER ORDER'):'PAYMENT REPORTED';
     $('#doneTitle').textContent=kind==='comp'?'Order saved':'You are in the build queue';
     $('#doneText').innerHTML=kind==='comp'
       ?'Order <b>'+o.id+'</b> is saved with no payment due.'
@@ -915,6 +930,14 @@ textarea.field{min-height:84px;resize:vertical}
     }catch(x){}
   }
 
+  // HSW365 owner signed in with the PIN: every package free, no payment step (the backend verifies the session).
+  window.addEventListener('hsw-owner',e=>{
+    const was=OWNER;OWNER=e.detail&&e.detail.owner?e.detail.token:null;
+    $('#ownBtn span').textContent=OWNER?'VIP · Owner':'Owner login';$('#ownBtn').setAttribute('aria-label',OWNER?'Owner VIP access on':'Owner login');
+    if(was&&!OWNER)$('#terms').checked=false;
+    if(!$('#stepForm').classList.contains('hide'))pick(plan);
+  });
+
   $$('[data-copy-el]').forEach(b=>b.addEventListener('click',async()=>{
     const t=$('#'+b.dataset.copyEl).textContent;
     try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(x){b.textContent='Select and copy'}
@@ -922,5 +945,6 @@ textarea.field{min-height:84px;resize:vertical}
   }));
 })();
 </script>
+<script src="owner-login.js?v=3" defer></script>
 </body>
 </html>

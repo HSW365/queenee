@@ -20,12 +20,32 @@ async function paymentSettings() {
   return { stripe: s.stripe_link || "", stripeVoice: s.stripe_voice_link || "", stripeVideo: s.stripe_video_link || "", cashtag: s.cashapp_tag || "", zelle: s.zelle_handle || "", payee: s.payee || "HSW365 Media LLC" };
 }
 const OWNER_EMAILS = ["hsw365media@gmail.com", "hoodstarent365@gmail.com"];
+// HSW365 owner PIN service. The PIN-only "Owner login" tab (owner-login.js v3) gets a signed session token from it;
+// this function never trusts the browser and re-checks every token with {a:"verify",token} before granting anything.
+const OWNER_PIN_URL = Deno.env.get("OWNER_PIN_URL") || "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/owner-pin";
+const ownerPinCache = new Map<string, number>(); // token -> expiry of a positive answer (5 minutes); a "no" is never cached
+async function ownerSession(req: Request, body: Record<string, unknown>): Promise<boolean> {
+  const token = String(req.headers.get("x-hsw-owner") || body.ownerToken || "").trim();
+  if (!token || token.length > 1024 || /\s/.test(token)) return false;
+  const until = ownerPinCache.get(token);
+  if (until && until > Date.now()) return true;
+  try {
+    const r = await fetch(OWNER_PIN_URL, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ a: "verify", token }), signal: AbortSignal.timeout(8000),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d && d.ok === true) { ownerPinCache.set(token, Date.now() + 5 * 60_000); return true; }
+  } catch (e) { console.error("owner-pin verify failed", (e as Error).message); }
+  ownerPinCache.delete(token);
+  return false;
+}
 const STATUSES = ["new", "checkout_started", "payment_reported", "paid", "in_progress", "delivered", "canceled"];
 const METHODS = ["card", "cashapp", "zelle"];
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type, authorization, apikey",
+  "Access-Control-Allow-Headers": "content-type, authorization, apikey, x-hsw-owner",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Max-Age": "86400",
 };
@@ -193,9 +213,12 @@ function newId() {
 async function createOrder(body: Record<string, unknown>, req: Request) {
   if (clean(body.company_website)) return { id: "Q-0000000", token: "x", amountDue: 0, comp: false, payment: null }; // bot trap
 
-  const name = clean(body.name, 120), email = clean(body.email, 160).toLowerCase(), project = clean(body.projectName, 160);
+  const name = clean(body.name, 120), project = clean(body.projectName, 160);
+  let email = clean(body.email, 160).toLowerCase();
   if (!name || !email || !project) throw new UserError("Your name, email and the name for the site are required.");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new UserError("Enter a valid email address.");
+  // A verified owner PIN session orders for the owner: the order is keyed to the owner's email, so it is free (comp).
+  if (!OWNER_EMAILS.includes(email) && await ownerSession(req, body)) email = OWNER_EMAILS[0];
 
   const clientType = ["artist", "business", "other"].includes(String(body.clientType)) ? String(body.clientType) : "business";
   const siteType = body.siteType === "rebuild" && body.plan !== "voice" && body.plan !== "video" ? "rebuild" : "new";
@@ -242,13 +265,15 @@ async function recordPayment(body: Record<string, unknown>) {
   return { ok: true, status: patch.status || cur };
 }
 
-async function requireAdmin(body: Record<string, unknown>) {
+async function requireAdmin(body: Record<string, unknown>, req: Request) {
   const key = clean(body.key, 200);
-  if (!key || !safeEqual(await sha256(key), ADMIN_HASH)) throw Object.assign(new UserError("Wrong owner key."), { status: 401 });
+  if (key && safeEqual(await sha256(key), ADMIN_HASH)) return;
+  if (await ownerSession(req, body)) return; // the owner signed in with the PIN
+  throw Object.assign(new UserError("Wrong owner key."), { status: 401 });
 }
 
-async function adminList(body: Record<string, unknown>) {
-  await requireAdmin(body);
+async function adminList(body: Record<string, unknown>, req: Request) {
+  await requireAdmin(body, req);
   const rows = await db("queenee_orders?select=*&order=created_at.desc&limit=500");
   const orders = await Promise.all(rows.map(async ({ token: _t, ip_hash: _i, ...r }: Record<string, unknown>) => {
     if (r.plan !== "voice") return r;
@@ -264,8 +289,8 @@ async function adminList(body: Record<string, unknown>) {
   return { orders };
 }
 
-async function adminUpdate(body: Record<string, unknown>) {
-  await requireAdmin(body);
+async function adminUpdate(body: Record<string, unknown>, req: Request) {
+  await requireAdmin(body, req);
   const status = String(body.status);
   if (!STATUSES.includes(status)) throw new UserError("Unknown status.");
   const rows = await db(`queenee_orders?id=eq.${encodeURIComponent(clean(body.id, 20))}`, {
@@ -286,8 +311,8 @@ Deno.serve(async (req) => {
       case "pay": return json(await recordPayment(body));
       case "voice_upload_url": return json(await voiceUploadUrl(body));
       case "voice_list": return json(await voiceList(body));
-      case "admin_list": return json(await adminList(body));
-      case "admin_update": return json(await adminUpdate(body));
+      case "admin_list": return json(await adminList(body, req));
+      case "admin_update": return json(await adminUpdate(body, req));
       default: return json({ error: "Unknown action" }, 400);
     }
   } catch (e) {
