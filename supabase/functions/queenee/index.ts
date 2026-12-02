@@ -10,7 +10,8 @@ const ADMIN_HASH = "9d0f85caeedce9a45840b764d79d0261727fe93766fc9290a842c04372bf
 
 // voice: Voice AI Agent, billed monthly. First month is due at sign-up.
 // video: Video Platform (your own video and streaming network), billed monthly.
-const PRICES = { website: 500, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146 };
+const PRICES = { website: 500, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146, security: 94 };
+// security: Security365 add-on (cyber security protection) for any package, billed monthly, first month due at sign-up.
 const VOICE_BUCKET = "queenee-voice";
 const VOICE_MAX_FILES = 8;
 // Payment handles live in the queenee_settings table so they can change without a redeploy.
@@ -198,8 +199,8 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new UserError("Enter a valid email address.");
 
   const clientType = ["artist", "business", "other"].includes(String(body.clientType)) ? String(body.clientType) : "business";
-  const siteType = body.siteType === "rebuild" && body.plan !== "voice" && body.plan !== "video" ? "rebuild" : "new";
-  const plan = ["bundle", "voice", "video"].includes(String(body.plan)) ? String(body.plan) : "website";
+  const siteType = body.siteType === "rebuild" && !["voice", "video", "calltwin", "security"].includes(String(body.plan)) ? "rebuild" : "new";
+  const plan = ["bundle", "voice", "video", "calltwin", "security"].includes(String(body.plan)) ? String(body.plan) : "website";
   const currentUrl = siteType === "rebuild" ? normalizeUrl(String(body.currentUrl || "")) : "";
   if (siteType === "rebuild" && !currentUrl) throw new UserError('Enter your current website address, or choose "I need a new website".');
 
@@ -216,17 +217,19 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
   }
 
   const comp = OWNER_EMAILS.includes(email);
-  const amountDue = comp ? 0 : plan === "voice" ? PRICES.voice : plan === "video" ? PRICES.video : PRICES.website + (plan === "bundle" ? PRICES.addon : 0);
+  const security = body.security === true && plan !== "security";
+  const base = plan === "voice" ? PRICES.voice : plan === "video" ? PRICES.video : plan === "calltwin" ? PRICES.addon : plan === "security" ? PRICES.security : PRICES.website + (plan === "bundle" ? PRICES.addon : 0);
+  const amountDue = comp ? 0 : base + (security ? PRICES.security : 0);
   const token = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const row = {
     id: newId(), token, status: comp ? "paid" : "new", client_type: clientType, site_type: siteType, plan,
     amount_due: amountDue, comp, name, email, phone: clean(body.phone, 40) || null, project_name: project,
     category: clean(body.category, 160) || null, location: clean(body.location, 160) || null,
     links: clean(body.links, 1000) || null, current_url: currentUrl || null, goal: clean(body.goal, 500) || null,
-    notes: clean(body.notes, 2000) || null, analysis, ip_hash: ipHash, user_agent: clean(req.headers.get("user-agent"), 300) || null,
+    notes: ((security ? `ADD-ON: Security365 ($${PRICES.security}/month). ` : "") + clean(body.notes, 1900)).trim() || null, analysis, ip_hash: ipHash, user_agent: clean(req.headers.get("user-agent"), 300) || null,
   };
   await db("queenee_orders", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
-  return { id: row.id, token, amountDue, comp, plan, payment: comp ? null : await paymentSettings(), prices: PRICES };
+  return { id: row.id, token, amountDue, comp, plan, security, payment: comp ? null : await paymentSettings(), prices: PRICES };
 }
 
 async function recordPayment(body: Record<string, unknown>) {

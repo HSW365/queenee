@@ -10,6 +10,7 @@ Live at **https://hsw365.github.io/queenee/** (GitHub Pages, `main` branch).
 | Website + CallTwin | $599 today, then $99/month for 5 months |
 | Voice AI Agent | $997/month, 5,000 minutes included, first month due at sign-up |
 | Video Platform | $146/month (own video + streaming network), first month due at sign-up |
+| Security365 (add-on to any package) | +$94/month, cyber security protection for the business, first month due at sign-up |
 
 Prices are not shown on the landing page. Visitors see them in the sign-up popup.
 

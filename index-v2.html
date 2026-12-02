@@ -126,6 +126,28 @@ h1,h2,h3{font-family:'Barlow Condensed',Inter,sans-serif;text-transform:uppercas
 .bub.c{background:var(--s2);border:1px solid var(--line2);margin-left:auto}
 .bub small{display:block;font-family:'Space Mono';font-size:10.5px;color:var(--m2);margin-bottom:3px;letter-spacing:.08em}
 
+/* security365 */
+.sx{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.sx h2{font-size:clamp(40px,5vw,64px);margin:14px 0}
+.sx ul{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:14px}
+.sx li{color:#d3d5e2;padding-left:18px;border-left:2px solid #34d39966}
+.sx li b{color:var(--t)}
+.shield{padding:24px;background:linear-gradient(160deg,#0e1a18,var(--s1));border-color:#34d39944}
+.shield .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--m)}
+.shield .score{display:flex;align-items:baseline;gap:10px;margin:18px 0 6px}
+.shield .score b{font-family:'Space Mono',monospace;font-size:56px;line-height:1;color:var(--ok)}
+.shield .score span{color:var(--m);font-size:14px}
+.shield .bar{height:6px;border-radius:99px;background:var(--line2);overflow:hidden;margin-bottom:10px}
+.shield .bar i{display:block;height:100%;width:96%;background:linear-gradient(90deg,var(--c),var(--ok))}
+.th{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line2);font-size:14px;color:#d3d5e2}
+.th em{font-style:normal;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.08em;white-space:nowrap}
+.th .bl{color:var(--ok)}.th .wn{color:var(--y)}
+.addon-opt{display:flex;gap:12px;align-items:flex-start;margin-top:22px;padding:14px 16px;border:1px solid var(--line2);background:#07070b;border-radius:12px;cursor:pointer}
+.addon-opt input{margin-top:3px;accent-color:var(--ok);width:17px;height:17px;flex:none}
+.addon-opt b{display:block;font-size:15px}
+.addon-opt span{font-size:13px;color:var(--m)}
+.addon-opt:has(input:checked){border-color:var(--ok);background:#34d3990d}
+
 /* voice ai agents */
 .va-fig{display:flex;justify-content:space-between;align-items:center;font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.16em;color:var(--m2);text-transform:uppercase;border-bottom:1px solid var(--line2);padding-bottom:14px;margin-bottom:40px}
 .va-fig b{color:var(--c);font-weight:700}
@@ -314,7 +336,7 @@ textarea.field{min-height:84px;resize:vertical}
 
 @media(max-width:960px){
   .pkgs,.plans{grid-template-columns:1fr}
-  .hero .w,.ct{grid-template-columns:1fr}
+  .hero .w,.ct,.sx{grid-template-columns:1fr}
   .hero{padding-top:52px}.hero-copy{padding-bottom:44px}
   .who{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr 1fr;row-gap:28px}
@@ -348,7 +370,7 @@ textarea.field{min-height:84px;resize:vertical}
 <body>
 <nav class="nav"><div class="w">
   <a class="logo" href="#top">QUEEN<span>EE</span></a>
-  <div class="navl"><a href="#who">Who it's for</a><a href="#calltwin">CallTwin</a><a href="#voice">Voice AI</a><a href="#video">Video platform</a><a href="#pricing">Packages</a><a href="#faq">FAQ</a></div>
+  <div class="navl"><a href="#who">Who it's for</a><a href="#calltwin">CallTwin</a><a href="#security">Security365</a><a href="#voice">Voice AI</a><a href="#video">Video platform</a><a href="#pricing">Packages</a><a href="#faq">FAQ</a></div>
   <button class="btn btn-p" data-open style="padding:11px 18px;font-size:14px">Sign up</button>
 </div></nav>
 
@@ -441,6 +463,31 @@ textarea.field{min-height:84px;resize:vertical}
   </div>
 </div></section>
 
+<section class="sec" id="security"><div class="w sx">
+  <div class="card shield" aria-hidden="true">
+    <div class="row"><span class="live">PROTECTED / 24/7</span><span class="mono">Security365</span></div>
+    <div class="score"><b>96</b><span>/ 100 protection score</span></div>
+    <div class="bar"><i></i></div>
+    <div class="th"><span>Phishing email to your inbox</span><em class="bl">BLOCKED</em></div>
+    <div class="th"><span>Login attempt from overseas</span><em class="bl">BLOCKED</em></div>
+    <div class="th"><span>Outdated plugin on your site</span><em class="wn">PATCHED</em></div>
+    <div class="th"><span>Ransomware file on a work laptop</span><em class="bl">ISOLATED</em></div>
+    <div class="row" style="margin-top:6px;border-top:1px solid var(--line2);padding-top:14px"><span>Example report</span><span class="mono" style="color:var(--ok)">ALL CLEAR</span></div>
+  </div>
+  <div>
+    <div class="eyebrow">Add-on for businesses</div>
+    <h2>Your website is open 24/7. So are the people attacking it.</h2>
+    <p style="color:var(--m);font-size:17px;margin:0">One stolen password or one bad email attachment can shut a small business down. Security365 is cyber security protection for your business, watching your website, email and devices day and night.</p>
+    <ul>
+      <li><b>Always watching.</b> Threats are flagged and stopped around the clock, not found a month later.</li>
+      <li><b>Email and login protection.</b> Phishing, fake invoices and break-in attempts get caught first.</li>
+      <li><b>Your website stays clean.</b> Malware scans, updates and a backup you can restore from.</li>
+      <li><b>Plain-English reports.</b> You see what was blocked and what to do, with no jargon.</li>
+    </ul>
+    <div class="ctas"><button class="btn btn-p" data-open="website" data-addon="security">Add Security365 to my website</button></div>
+  </div>
+</div></section>
+
 <section class="sec" id="voice"><div class="w">
   <div class="va-fig"><span><b>FIG. 01</b> / Voice AI</span><span>by HSW365</span></div>
   <div class="va-top">
@@ -503,7 +550,7 @@ textarea.field{min-height:84px;resize:vertical}
 </div></section>
 
 <section class="sec" id="pricing"><div class="w">
-  <div class="sh"><div class="eyebrow">Packages</div><h2>Pick what you need</h2><p>A website on its own, a website with CallTwin, a voice AI agent built to order, or your own video platform. You see the price when you sign up.</p></div>
+  <div class="sh"><div class="eyebrow">Packages</div><h2>Pick what you need</h2><p>A website on its own, a website with CallTwin, a voice AI agent built to order, your own video platform, or CallTwin and Security365 on their own. You see the price when you sign up.</p></div>
   <div class="plans">
     <article class="card price">
       <h3>Website</h3>
@@ -532,6 +579,20 @@ textarea.field{min-height:84px;resize:vertical}
       <ul><li>Uploads, channels and shorts</li><li>Live streaming with chat and replays</li><li>Memberships, pay-per-view and tips</li><li>Music section and merch store</li><li>Your brand on your domain</li></ul>
       <button class="btn btn-g" data-open="video">Choose video platform</button>
     </article>
+    <article class="card price">
+      <div><span class="tag">ADD-ON</span></div>
+      <h3 style="margin-top:12px">CallTwin</h3>
+      <div class="per" style="margin-top:12px">24/7 AI receptionist, on its own</div>
+      <ul><li>Answers your calls day and night</li><li>Trained on your business</li><li>Captures every lead</li><li>Paid in monthly installments</li></ul>
+      <button class="btn btn-g" data-open="calltwin">Choose CallTwin</button>
+    </article>
+    <article class="card price">
+      <div><span class="tag">ADD-ON</span></div>
+      <h3 style="margin-top:12px">Security365</h3>
+      <div class="per" style="margin-top:12px">Monthly / cyber security protection</div>
+      <ul><li>Website malware scans and updates</li><li>Email and login protection</li><li>Device monitoring</li><li>Cancel the monthly anytime</li></ul>
+      <button class="btn btn-g" data-open="security">Choose Security365</button>
+    </article>
   </div>
   <div class="ways"><span>Pay your way:</span><span class="w-chip">Card</span><span class="w-chip">Cash App <b>$hsw365</b></span><span class="w-chip">Zelle</span></div>
   <p style="color:var(--m2);font-size:14px;margin-top:16px">Bigger project with a store, member area or custom features? <a data-mail="custom" style="color:var(--c);cursor:pointer">Request a custom quote</a>.</p>
@@ -544,6 +605,7 @@ textarea.field{min-height:84px;resize:vertical}
   <details><summary>How long does it take?</summary><p>We confirm your build timeline by email after you sign up, based on the size of your site.</p></details>
   <details><summary>Do I own my website?</summary><p>Yes. The site and its content are yours. We connect it to a domain you own.</p></details>
   <details><summary>Can I add CallTwin later?</summary><p>Yes. Adding it at sign-up means it is trained on your business during the build and connected to your site at launch.</p></details>
+  <details><summary>What is Security365?</summary><p>An add-on that protects your business online: website malware scans and updates, email and login protection, device monitoring and a plain-English report of what was blocked. Add it at sign-up to any package. It is billed monthly and you can cancel anytime.</p></details>
   <details><summary>Can you build a voice AI agent on its own?</summary><p>Yes. Voice AI agents are built to order, with or without a website. Choose the voice agent package, tell us what calls it should handle and record your voice in the sign-up. We email your build timeline after you sign up.</p></details>
   <details><summary>What do I get with the video platform?</summary><p>Your own video and streaming site on your domain: uploads, channels, shorts, live streams with chat, memberships, pay-per-view, tips, a music section and a merch store, under your brand. The monthly covers the platform and its upkeep. Cancel anytime.</p></details>
 </div></section>
@@ -606,6 +668,20 @@ textarea.field{min-height:84px;resize:vertical}
           <ul><li>Uploads, channels, shorts and live</li><li>Memberships, pay-per-view and tips</li><li>Music section and merch store</li><li>Cancel the monthly anytime</li></ul>
           <span class="btn btn-g go">Select</span>
         </button>
+        <button class="pk" data-pick="calltwin">
+          <span class="tag">ADD-ON</span>
+          <h3>CallTwin</h3>
+          <span class="amt" data-p="ctday">$99<small> today</small></span><span class="per" data-p="ctlater">then $99/month for 5 months</span>
+          <ul><li>24/7 AI receptionist for your calls</li><li>Trained on your business</li><li>No website purchase needed</li></ul>
+          <span class="btn btn-g go">Select</span>
+        </button>
+        <button class="pk" data-pick="security">
+          <span class="tag">ADD-ON</span>
+          <h3>Security365</h3>
+          <span class="amt" data-p="secamt">$94<small>/mo</small></span><span class="per">Cyber security protection</span>
+          <ul><li>Website, email and device monitoring</li><li>Plain-English threat reports</li><li>Cancel the monthly anytime</li></ul>
+          <span class="btn btn-g go">Select</span>
+        </button>
       </div>
     </div>
 
@@ -648,6 +724,8 @@ textarea.field{min-height:84px;resize:vertical}
       <div class="step">Anything else</div>
       <textarea class="field" id="notes" name="notes" aria-label="Anything else"></textarea>
 
+      <div id="secWrap"><label class="addon-opt" for="secAdd"><input type="checkbox" id="secAdd" name="security"><div><b>Add Security365 <span data-p="sec">+$94/month</span></b><span>Cyber security protection for your business: website, email and device monitoring with plain-English reports. First month due today. Cancel anytime.</span></div></label></div>
+
       <label class="terms"><input type="checkbox" id="terms"><span id="termsText"></span></label>
       <div class="err" id="err" role="alert"></div>
       <div class="pay">
@@ -685,7 +763,7 @@ textarea.field{min-height:84px;resize:vertical}
       </div>
       <div class="err" id="payErr" role="alert"></div>
       <div id="payRecSlot"></div>
-      <p class="note">Questions before you pay? Email <a data-mail="contact" style="color:var(--c)"></a> with your order number.</p>
+      <p class="note">Want to pay by card on a CallTwin or Security365 order? Write to us with your order number and we send a secure invoice. Questions before you pay? Email <a data-mail="contact" style="color:var(--c)"></a> with your order number.</p>
     </div>
 
     <div id="stepDone" class="hide done">
@@ -704,7 +782,11 @@ textarea.field{min-height:84px;resize:vertical}
   const fmt=n=>'$'+Number(n).toLocaleString('en-US');
   const today=P.website+P.addon;
   let plan='website', order=null;
-  const VP=P.voice||997, VMIN=P.voiceMinutes||5000, VDP=P.video||146;
+  const VP=P.voice||997, VMIN=P.voiceMinutes||5000, VDP=P.video||146, SP=P.security||94;
+  $$('[data-p="ctday"]').forEach(e=>e.innerHTML=fmt(P.addon)+'<small> today</small>');
+  $$('[data-p="ctlater"]').forEach(e=>e.textContent='then '+fmt(P.addon)+'/month for '+P.addonMonths+' months');
+  $$('[data-p="secamt"]').forEach(e=>e.innerHTML=fmt(SP)+'<small>/mo</small>');
+  $$('[data-p="sec"]').forEach(e=>e.textContent='+'+fmt(SP)+'/month');
 
   // hero waveform
   const wave=$('#wave');for(let i=0;i<26;i++){const b=document.createElement('i');b.style.animationDelay=(-(i*37%150)/100)+'s';wave.appendChild(b)}
@@ -728,22 +810,31 @@ textarea.field{min-height:84px;resize:vertical}
     lastFocus=document.activeElement;
     modal.classList.add('on');document.body.classList.add('lock');
     if(order)show(order.done?'#stepDone':'#stepPay');
-    else if(['website','bundle','voice','video'].includes(p))pick(p);
+    else if(['website','bundle','voice','video','calltwin','security'].includes(p))pick(p);
     else show('#stepOffers');
     setTimeout(()=>{const f=modal.querySelector('.mbox > div:not(.hide) button, .mbox > form:not(.hide) input');(f||$('#mClose')).focus()},50);
   }
   function close(){modal.classList.remove('on');document.body.classList.remove('lock');if(lastFocus)lastFocus.focus()}
+  const sec=()=>!!$('#secAdd')&&$('#secAdd').checked;
+  function money(){
+    const p=plan,V=p==='voice',VD=p==='video',CT=p==='calltwin',SO=p==='security',S=sec()&&!SO;
+    if(CT||SO){const amt=CT?P.addon:SP;$('#due').textContent=fmt(amt);$('#later').textContent=CT?'Then '+fmt(P.addon)+'/month for '+P.addonMonths+' months.':'Then '+fmt(SP)+' a month. Cancel anytime.';$('#termsText').textContent=CT?'I understand CallTwin is '+fmt(P.addon)+' today plus '+fmt(P.addon)+' a month for '+P.addonMonths+' months.':'I understand Security365 is '+fmt(SP)+' a month, the first month is due today, and I can cancel the monthly anytime.';return}
+    $('#due').textContent=fmt((VD?VDP:V?VP:p==='bundle'?today:P.website)+(S?SP:0));
+    const rec=VD?'Then '+fmt(VDP)+' a month. Cancel anytime.':V?'Then '+fmt(VP)+' a month. Cancel anytime.':p==='bundle'?'Then '+fmt(P.addon)+'/month for '+P.addonMonths+' months.':'';
+    const secL=S?'Security365: '+fmt(SP)+' a month, cancel anytime.':'';
+    $('#later').textContent=(rec+(rec&&secL?' ':'')+secL)||'No recurring charges.';
+    $('#termsText').textContent=(S?'I understand Security365 is '+fmt(SP)+' a month, the first month is due today, and I can cancel the monthly anytime. ':'')+(VD?'I understand the Video Platform is '+fmt(VDP)+' a month, the first month is due today, and I can cancel the monthly anytime.':V?'I understand the Voice AI Agent is '+fmt(VP)+' a month with '+VMIN.toLocaleString('en-US')+' minutes included, the first month is due today, and I can cancel the monthly anytime.':'I understand the website is a one-time '+fmt(P.website)+' build'+(p==='bundle'?' and CallTwin is '+fmt(P.addon)+' today plus '+fmt(P.addon)+' a month for '+P.addonMonths+' months.':'.'));
+  }
   function pick(p){
     plan=p;show('#stepForm');
     if(p==='bundle'&&form.clientType.value==='artist'){form.clientType.value='business';labels()}
-    const V=p==='voice', VD=p==='video';
-    $('#siteWrap').classList.toggle('hide',V||VD);if(V||VD){form.siteType.value='new';$('#urlWrap').classList.add('hide')}
-    $('#whoStep').textContent=V?'Who is the agent for?':VD?'Who is the platform for?':'Who is the site for?';
-    $('#lblGoal').textContent=V?'What calls should the agent handle? (answer, book, follow up, support)':VD?'What will people watch on your platform? (shows, music, live, podcasts...)':'What should the website do for you?';
-    $('#chosenName').textContent=VD?'Video Platform: '+fmt(VDP)+'/month':V?'Voice AI Agent: '+fmt(VP)+'/month, '+VMIN.toLocaleString('en-US')+' minutes included':p==='bundle'?'Website + CallTwin: '+fmt(today)+' today, then '+fmt(P.addon)+'/month x '+P.addonMonths:'Website: '+fmt(P.website)+' one-time';
-    $('#due').textContent=fmt(VD?VDP:V?VP:p==='bundle'?today:P.website);
-    $('#later').textContent=VD?'Then '+fmt(VDP)+' a month. Cancel anytime.':V?'Then '+fmt(VP)+' a month. Cancel anytime.':p==='bundle'?'Then '+fmt(P.addon)+'/month for '+P.addonMonths+' months.':'No recurring charges.';
-    $('#termsText').textContent=VD?'I understand the Video Platform is '+fmt(VDP)+' a month, the first month is due today, and I can cancel the monthly anytime.':V?'I understand the Voice AI Agent is '+fmt(VP)+' a month with '+VMIN.toLocaleString('en-US')+' minutes included, the first month is due today, and I can cancel the monthly anytime.':'I understand the website is a one-time '+fmt(P.website)+' build'+(p==='bundle'?' and CallTwin is '+fmt(P.addon)+' today plus '+fmt(P.addon)+' a month for '+P.addonMonths+' months.':'.');
+    const V=p==='voice', VD=p==='video', NS=p==='calltwin'||p==='security';
+    $('#secWrap').classList.toggle('hide',p==='security');
+    $('#siteWrap').classList.toggle('hide',V||VD||NS);if(V||VD||NS){form.siteType.value='new';$('#urlWrap').classList.add('hide')}
+    $('#whoStep').textContent=NS?'Who is it for?':V?'Who is the agent for?':VD?'Who is the platform for?':'Who is the site for?';
+    $('#lblGoal').textContent=p==='calltwin'?'What calls should CallTwin handle? (hours, services, service area)':p==='security'?'What should we protect? (website, email, devices, accounts)':V?'What calls should the agent handle? (answer, book, follow up, support)':VD?'What will people watch on your platform? (shows, music, live, podcasts...)':'What should the website do for you?';
+    $('#chosenName').textContent=p==='calltwin'?'CallTwin: '+fmt(P.addon)+' today, then '+fmt(P.addon)+'/month x '+P.addonMonths:p==='security'?'Security365: '+fmt(SP)+'/month':(VD?'Video Platform: '+fmt(VDP)+'/month':V?'Voice AI Agent: '+fmt(VP)+'/month, '+VMIN.toLocaleString('en-US')+' minutes included':p==='bundle'?'Website + CallTwin: '+fmt(today)+' today, then '+fmt(P.addon)+'/month x '+P.addonMonths:'Website: '+fmt(P.website)+' one-time')+(sec()?' + Security365: '+fmt(SP)+'/month':'');
+    money();
     $('#err').style.display='none';
   }
   const L={
@@ -753,7 +844,8 @@ textarea.field{min-height:84px;resize:vertical}
   };
   function labels(){const l=L[form.clientType.value]||L.other;$('#aboutStep').textContent=l.step;$('#lblProject').textContent=l.project;$('#lblCategory').textContent=l.category;$('#lblLinks').textContent=l.links;$('#lblLocation').textContent=l.location}
 
-  $$('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();open(b.dataset.open)}));
+  $$('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();open(b.dataset.open);if(b.dataset.addon==='security'&&!order){$('#secAdd').checked=true;pick(plan)}}));
+  $('#secAdd').addEventListener('change',()=>{pick(plan);$('#secAdd').focus({preventScroll:true})});
   (()=>{const snd=document.querySelector('[data-snd]'),v=document.querySelector('.ad-vid video');if(!snd||!v)return;snd.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play().catch(()=>{})}snd.textContent=v.muted?'Sound on':'Sound off'},true)})();
   if(/[?&]src=ad|#signup/.test(location.search+location.hash))setTimeout(()=>open('website'),400);
   $$('[data-pick]').forEach(b=>b.addEventListener('click',()=>{pick(b.dataset.pick);$('#projectName').focus()}));
@@ -763,7 +855,7 @@ textarea.field{min-height:84px;resize:vertical}
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on'))close()});
   form.addEventListener('change',()=>{$('#urlWrap').classList.toggle('hide',form.siteType.value!=='rebuild');labels();$('#err').style.display='none'});
   if(location.hash==='#signup')open();
-  {const b=new URLSearchParams(location.search).get('buy');if(['voice','website','bundle','video'].includes(b))open(b)}
+  {const b=new URLSearchParams(location.search).get('buy');if(['voice','website','bundle','video','calltwin','security'].includes(b))open(b)}
 
   async function api(body){
     const ac=new AbortController();const t=setTimeout(()=>ac.abort(),30000);
@@ -783,7 +875,7 @@ textarea.field{min-height:84px;resize:vertical}
     const f=form.elements, err=$('#err'), v=k=>f[k].value.trim();
     const bad=m=>{err.textContent=m;err.style.display='block';err.scrollIntoView({block:'center',behavior:'smooth'})};
     err.style.display='none';
-    const body={action:'order',plan,clientType:form.clientType.value,siteType:form.siteType.value,currentUrl:v('currentUrl'),projectName:v('projectName'),category:v('category'),links:v('links'),location:v('location'),goal:v('goal'),name:v('name'),phone:v('phone'),email:v('email'),notes:v('notes'),company_website:f.company_website.value};
+    const body={action:'order',plan,clientType:form.clientType.value,siteType:form.siteType.value,currentUrl:v('currentUrl'),projectName:v('projectName'),category:v('category'),links:v('links'),location:v('location'),goal:v('goal'),name:v('name'),phone:v('phone'),email:v('email'),notes:v('notes'),security:sec()&&plan!=='security',company_website:f.company_website.value};
     if(!body.projectName||!body.name||!body.email)return bad('The name for the site, your name and your email are required.');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email))return bad('Enter a valid email address.');
     if(body.siteType==='rebuild'&&!body.currentUrl)return bad('Enter your current website address, or choose "I need a new website".');
@@ -791,7 +883,7 @@ textarea.field{min-height:84px;resize:vertical}
     const btn=$('#submitBtn');btn.disabled=true;btn.textContent='Saving your details...';
     try{
       const d=await api(body);
-      order={id:d.id,token:d.token,amount:d.amountDue,email:body.email,plan:d.plan,pay:d.payment,comp:d.comp};
+      order={id:d.id,token:d.token,amount:d.amountDue,email:body.email,plan:d.plan,pay:d.payment,comp:d.comp,security:!!body.security};
       if(d.comp)finish('comp');else payStep();
     }catch(x){bad(x.message)}
     finally{btn.disabled=false;btn.textContent='Save and choose how to pay'}
@@ -803,8 +895,8 @@ textarea.field{min-height:84px;resize:vertical}
     $('#payDue').textContent=amt;$('#cashAmt').textContent=amt;$('#zelleAmt').textContent=amt;
     $('#cashtag').textContent=p.cashtag;$('#cashOpen').href='https://cash.app/'+encodeURIComponent(p.cashtag).replace('%24','$')+'/'+o.amount;
     $('#zelle').textContent=p.zelle;$('#payee').textContent=p.payee;
-    $('#mCash').classList.toggle('hide',!p.cashtag);$('#mZelle').classList.toggle('hide',!p.zelle);const cardLink=o.plan==='voice'?p.stripeVoice:o.plan==='video'?p.stripeVideo:p.stripe;o.cardLink=cardLink;$('#mCard').classList.toggle('hide',!cardLink);
-    $('#cardText').textContent=o.plan==='video'
+    $('#mCash').classList.toggle('hide',!p.cashtag);$('#mZelle').classList.toggle('hide',!p.zelle);const cardLink=(o.plan==='calltwin'||o.plan==='security')?'':o.plan==='voice'?p.stripeVoice:o.plan==='video'?p.stripeVideo:p.stripe;o.cardLink=cardLink;$('#mCard').classList.toggle('hide',!cardLink);
+    $('#cardText').textContent=o.plan==='calltwin'?'Secure Stripe checkout for your first '+fmt(P.addon)+' CallTwin payment. Your order number is attached automatically.':o.plan==='security'?'Secure Stripe checkout for your first '+fmt(SP)+' Security365 month. Your order number is attached automatically.':(o.security&&o.plan!=='video'&&o.plan!=='voice'&&o.plan!=='bundle')?'Secure Stripe checkout for the '+fmt(P.website)+' website. We email an invoice for your first '+fmt(SP)+' Security365 payment.':o.security&&o.plan==='bundle'?'Secure Stripe checkout for the '+fmt(P.website)+' website. We email an invoice for your first '+fmt(P.addon)+' CallTwin payment and your first '+fmt(SP)+' Security365 payment.':o.security?'Secure Stripe checkout for your first month. We email an invoice for your first '+fmt(SP)+' Security365 payment.':o.plan==='video'
       ?'Secure Stripe checkout for your first '+fmt(VDP)+' month. Your order number is attached automatically.'
       :o.plan==='voice'
       ?'Secure Stripe checkout for your first '+fmt(VP)+' month. Your order number is attached automatically.'
