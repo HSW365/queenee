@@ -218,15 +218,16 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
 
   const comp = OWNER_EMAILS.includes(email);
   const security = body.security === true && plan !== "security";
-  const base = plan === "voice" ? PRICES.voice : plan === "video" ? PRICES.video : plan === "calltwin" ? PRICES.addon : plan === "security" ? PRICES.security : PRICES.website + (plan === "bundle" ? PRICES.addon : 0);
-  const amountDue = comp ? 0 : base + (security ? PRICES.security : 0);
+  const base = plan === "voice" ? PRICES.voice : plan === "video" ? PRICES.video : plan === "calltwin" ? PRICES.addon : plan === "security" ? 0 : PRICES.website + (plan === "bundle" ? PRICES.addon : 0);
+  // Security365 is early access: nothing is charged until it launches (see SECURE365 repo status).
+  const amountDue = comp ? 0 : base;
   const token = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const row = {
     id: newId(), token, status: comp ? "paid" : "new", client_type: clientType, site_type: siteType, plan,
     amount_due: amountDue, comp, name, email, phone: clean(body.phone, 40) || null, project_name: project,
     category: clean(body.category, 160) || null, location: clean(body.location, 160) || null,
     links: clean(body.links, 1000) || null, current_url: currentUrl || null, goal: clean(body.goal, 500) || null,
-    notes: ((security ? `ADD-ON: Security365 ($${PRICES.security}/month). ` : "") + clean(body.notes, 1900)).trim() || null, analysis, ip_hash: ipHash, user_agent: clean(req.headers.get("user-agent"), 300) || null,
+    notes: ((security || plan === "security" ? `SECURITY365 EARLY ACCESS (no charge until launch, then $${PRICES.security}/month). ` : "") + clean(body.notes, 1900)).trim() || null, analysis, ip_hash: ipHash, user_agent: clean(req.headers.get("user-agent"), 300) || null,
   };
   await db("queenee_orders", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
   return { id: row.id, token, amountDue, comp, plan, security, payment: comp ? null : await paymentSettings(), prices: PRICES };
