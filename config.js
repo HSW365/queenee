@@ -9,5 +9,5 @@ window.QUEENEE = {
   prices: { website: 500, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146 },
 
   calltwinUrl: "https://hsw365.github.io/calltwin/",
-  contactEmail: "hsw365media@gmail.com"
+  contactEmail: "info@hsw365.net"
 };
