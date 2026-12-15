@@ -50,7 +50,7 @@ admin.html  order list      ───────▶  (owner key required)      
 
 - **Cash App, Zelle or Stripe link:** edit row `id = 1` in the `queenee_settings` table. No redeploy needed.
 - **Prices:** change `prices` in `config.js` and `PRICES` in the edge function so they match.
-- **Owner key:** the edge function stores only the sha256 of the key in `ADMIN_HASH`. To rotate it, hash a new key and redeploy.
+- **Owner sign in:** PIN only. The admin page uses the HSW365 Owner login tab; the edge function re-checks the PIN session with the owner-pin service. There is no owner key.
 
 Orders placed with an owner email (`hsw365media@gmail.com`, `hoodstarent365@gmail.com`) are comped and skip payment.
 

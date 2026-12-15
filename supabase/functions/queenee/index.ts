@@ -5,8 +5,6 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-// sha256 of the owner key used on admin.html. The key itself is never stored.
-const ADMIN_HASH = "9d0f85caeedce9a45840b764d79d0261727fe93766fc9290a842c04372bf623a";
 
 // voice: Voice AI Agent, billed monthly. First month is due at sign-up.
 // video: Video Platform (your own video and streaming network), billed monthly.
@@ -265,11 +263,10 @@ async function recordPayment(body: Record<string, unknown>) {
   return { ok: true, status: patch.status || cur };
 }
 
+// The order list is owner only, and the owner signs in with the PIN alone (no owner key).
 async function requireAdmin(body: Record<string, unknown>, req: Request) {
-  const key = clean(body.key, 200);
-  if (key && safeEqual(await sha256(key), ADMIN_HASH)) return;
-  if (await ownerSession(req, body)) return; // the owner signed in with the PIN
-  throw Object.assign(new UserError("Wrong owner key."), { status: 401 });
+  if (await ownerSession(req, body)) return;
+  throw Object.assign(new UserError("Owner PIN required. Sign in with your owner PIN."), { status: 401 });
 }
 
 async function adminList(body: Record<string, unknown>, req: Request) {

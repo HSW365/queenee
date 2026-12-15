@@ -66,8 +66,8 @@ a{color:var(--c)}
 <div class="w">
   <div id="login" class="login">
     <h1>QUEEN<span>EE</span> orders</h1>
-    <p>Enter your owner key to see sign-ups and mark payments.</p>
-    <form id="lf"><input class="field" id="key" type="password" autocomplete="current-password" placeholder="Owner key" aria-label="Owner key"><button class="btn p">Open orders</button><div class="err" id="lerr" role="alert"></div></form>
+    <p>Sign in with your owner PIN to see sign-ups and mark payments.</p>
+    <form id="lf"><button class="btn p" data-owner>Owner login with PIN</button><div class="err" id="lerr" role="alert"></div></form>
   </div>
 
   <div id="app" class="hide">
@@ -89,11 +89,11 @@ a{color:var(--c)}
   const STATUS={new:'Signed up, not paid',checkout_started:'Started paying',payment_reported:'Says they paid',paid:'Paid',in_progress:'Building',delivered:'Delivered',canceled:'Canceled'};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt=n=>'$'+Number(n||0).toLocaleString('en-US');
-  let key='',orders=[],owner=null; // owner: PIN session token from the Owner login tab (the backend re-checks it)
-  try{key=sessionStorage.getItem('queenee_key')||''}catch(e){}
+  let orders=[],owner=null; // owner: PIN session token from the Owner login tab (the backend re-checks it)
+  try{sessionStorage.removeItem('queenee_key')}catch(e){}
 
   async function api(body){
-    const r=await fetch(C.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(owner?{...body,ownerToken:owner}:{...body,key})});
+    const r=await fetch(C.api,{method:'POST',headers:{'Content-Type':'application/json','X-HSW-Owner':owner||''},body:JSON.stringify({...body,ownerToken:owner})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw Object.assign(Error(d.error||'Request failed'),{status:r.status});
     return d;
@@ -138,7 +138,7 @@ a{color:var(--c)}
   $('#fs').innerHTML+=Object.keys(STATUS).map(s=>'<option value="'+s+'">'+STATUS[s]+'</option>').join('');
   $('#q').oninput=render;$('#fs').onchange=render;
   $('#refresh').onclick=()=>load().catch(e=>alert(e.message));
-  $('#out').onclick=()=>{key='';try{sessionStorage.removeItem('queenee_key')}catch(e){}if(owner&&window.hswOwner){window.hswOwner.signOut();return}location.reload()};
+  $('#out').onclick=()=>{if(owner&&window.hswOwner){window.hswOwner.signOut();return}location.reload()};
   $('#list').addEventListener('click',async e=>{
     if(!e.target.classList.contains('save'))return;
     const box=e.target.closest('.order'),id=box.dataset.id,status=box.querySelector('.st').value,msg=box.querySelector('.msg');
@@ -152,21 +152,15 @@ a{color:var(--c)}
     const csv=[cols.join(','),...orders.map(o=>cols.map(c=>cell(o[c])).join(','))].join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='queenee-orders.csv';a.click();
   };
-  $('#lf').addEventListener('submit',async e=>{
-    e.preventDefault();key=$('#key').value.trim();$('#lerr').textContent='';
-    try{await load();try{sessionStorage.setItem('queenee_key',key)}catch(x){}}
-    catch(x){$('#lerr').textContent=x.status===401?'That key is not right.':x.message}
+  $('#lf').addEventListener('submit',e=>{
+    e.preventDefault();$('#lerr').textContent='';
+    if(window.hswOwner)window.hswOwner.open();else $('#lerr').textContent='Owner login is still loading. Try again in a moment.';
   });
   function lock(){$('#app').classList.add('hide');$('#login').classList.remove('hide');orders=[]}
   window.addEventListener('hsw-owner',e=>{
     owner=e.detail&&e.detail.owner?e.detail.token:null;
-    if(owner)load().catch(x=>{$('#lerr').textContent=x.message});
-    else if(key)load().catch(()=>{key='';lock()});
+    if(owner)load().catch(x=>{$('#lerr').textContent=x.status===401?'Your owner session ended. Sign in with your PIN again.':x.message});
     else lock();
-  });
-  document.addEventListener('DOMContentLoaded',()=>{
-    const r=window.HSW_OWNER_READY;
-    if(r)r.then(ok=>{if(!ok&&key)load().catch(()=>{key=''})});else if(key)load().catch(()=>{key=''});
   });
 })();
 </script>
