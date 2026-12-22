@@ -841,7 +841,7 @@ textarea.field{min-height:84px;resize:vertical}
     $('#payDue').textContent=amt;$('#cashAmt').textContent=amt;$('#zelleAmt').textContent=amt;
     $('#cashtag').textContent=p.cashtag;$('#cashOpen').href='https://cash.app/'+encodeURIComponent(p.cashtag).replace('%24','$')+'/'+o.amount;
     $('#zelle').textContent=p.zelle;$('#payee').textContent=p.payee;
-    $('#mCash').classList.toggle('hide',!p.cashtag);$('#mZelle').classList.toggle('hide',!p.zelle);const cardLink=o.plan==='voice'?p.stripeVoice:o.plan==='video'?p.stripeVideo:null;o.cardLink=cardLink;$('#mCard').classList.toggle('hide',o.plan==='voice'||o.plan==='video'?!cardLink:!p.card);
+    $('#mCash').classList.toggle('hide',!p.cashtag);$('#mZelle').classList.toggle('hide',!p.zelle);const cardLink=o.plan==='voice'?p.stripeVoice:o.plan==='video'?p.stripeVideo:(l=>l&&Number(o.amount)===l.amount?l.url:null)((window.QUEENEE.cardLinks||{})[o.plan]);o.cardLink=cardLink;$('#mCard').classList.toggle('hide',!cardLink&&!(p.card&&o.plan!=='voice'&&o.plan!=='video'));
     $('#cardText').textContent=o.plan==='video'
       ?'Secure Stripe checkout for your first '+fmt(VDP)+' month. Your order number is attached automatically.'
       :o.plan==='voice'
@@ -874,7 +874,7 @@ textarea.field{min-height:84px;resize:vertical}
   $('#cardGo').addEventListener('click',async()=>{
     const b=$('#cardGo');b.disabled=true;b.textContent='Opening secure checkout...';
     try{
-      if(['website','bundle','full'].includes(order.plan)){
+      if(!order.cardLink&&['website','bundle','full'].includes(order.plan)){
         const result=await api({action:'card_checkout',id:order.id,token:order.token});
         try{sessionStorage.setItem('queenee_order',JSON.stringify(order))}catch(x){}
         location.href=result.url;
