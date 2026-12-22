@@ -8,14 +8,14 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 // voice: Voice AI Agent, billed monthly. First month is due at sign-up.
 // video: Video Platform (your own video and streaming network), billed monthly.
-const PRICES = { website: 500, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146 };
+const PRICES = { website: 1500, websiteDeposit: 750, full: 3500, fullDeposit: 1750, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146 };
 const VOICE_BUCKET = "queenee-voice";
 const VOICE_MAX_FILES = 8;
 // Payment handles live in the queenee_settings table so they can change without a redeploy.
 async function paymentSettings() {
   const r = await db("queenee_settings?select=stripe_link,stripe_voice_link,stripe_video_link,cashapp_tag,zelle_handle,payee&id=eq.1");
   const s = r[0] || {};
-  return { stripe: s.stripe_link || "", stripeVoice: s.stripe_voice_link || "", stripeVideo: s.stripe_video_link || "", cashtag: s.cashapp_tag || "", zelle: s.zelle_handle || "", payee: s.payee || "HSW365 Media LLC" };
+  return { card: !!Deno.env.get("STRIPE_SECRET_KEY"), stripe: s.stripe_link || "", stripeVoice: s.stripe_voice_link || "", stripeVideo: s.stripe_video_link || "", cashtag: s.cashapp_tag || "", zelle: s.zelle_handle || "", payee: s.payee || "HSW365 Media LLC" };
 }
 const OWNER_EMAILS = ["hsw365media@gmail.com", "hoodstarent365@gmail.com"];
 // HSW365 owner PIN service. The PIN-only "Owner login" tab (owner-login.js v3) gets a signed session token from it;
@@ -220,7 +220,7 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
 
   const clientType = ["artist", "business", "other"].includes(String(body.clientType)) ? String(body.clientType) : "business";
   const siteType = body.siteType === "rebuild" && body.plan !== "voice" && body.plan !== "video" ? "rebuild" : "new";
-  const plan = ["bundle", "voice", "video"].includes(String(body.plan)) ? String(body.plan) : "website";
+  const plan = ["bundle", "full", "voice", "video"].includes(String(body.plan)) ? String(body.plan) : "website";
   const currentUrl = siteType === "rebuild" ? normalizeUrl(String(body.currentUrl || "")) : "";
   if (siteType === "rebuild" && !currentUrl) throw new UserError('Enter your current website address, or choose "I need a new website".');
 
@@ -237,7 +237,7 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
   }
 
   const comp = OWNER_EMAILS.includes(email);
-  const amountDue = comp ? 0 : plan === "voice" ? PRICES.voice : plan === "video" ? PRICES.video : PRICES.website + (plan === "bundle" ? PRICES.addon : 0);
+  const amountDue = comp ? 0 : plan === "voice" ? PRICES.voice : plan === "video" ? PRICES.video : plan === "full" ? PRICES.fullDeposit : PRICES.websiteDeposit + (plan === "bundle" ? PRICES.addon : 0);
   const token = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const row = {
     id: newId(), token, status: comp ? "paid" : "new", client_type: clientType, site_type: siteType, plan,
@@ -248,6 +248,43 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
   };
   await db("queenee_orders", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) });
   return { id: row.id, token, amountDue, comp, plan, payment: comp ? null : await paymentSettings(), prices: PRICES };
+}
+
+// Creates an order-specific Stripe Checkout session for website deposits only.
+// Requires STRIPE_SECRET_KEY in the Edge Function environment; no generic payment link.
+async function websiteCardCheckout(body: Record<string, unknown>) {
+  const key = Deno.env.get("STRIPE_SECRET_KEY");
+  if (!key) throw new UserError("Card checkout is not configured yet. Please use Zelle or Cash App.");
+  const id = clean(body.id, 20), token = clean(body.token, 64);
+  const rows = await db(`queenee_orders?select=id,token,plan,status,amount_due,email,comp&id=eq.${encodeURIComponent(id)}`);
+  const o = rows[0];
+  if (!o || !safeEqual(o.token, token)) throw new UserError("We could not find that order.");
+  if (o.comp || !["website", "bundle", "full"].includes(o.plan)) throw new UserError("This checkout is only for website deposits.");
+  if (!["new", "checkout_started", "payment_reported"].includes(o.status)) throw new UserError("This order is not awaiting a deposit.");
+  const expected = o.plan === "full" ? PRICES.fullDeposit : PRICES.websiteDeposit + (o.plan === "bundle" ? PRICES.addon : 0);
+  if (o.amount_due !== expected) throw new UserError("Order amount needs review before checkout.");
+  const base = Deno.env.get("QUEENEE_PUBLIC_URL") || "https://hsw365.github.io/queenee/";
+  const p = new URLSearchParams({
+    mode: "payment",
+    client_reference_id: id,
+    customer_email: o.email,
+    success_url: new URL("?checkout=returned", base).toString(),
+    cancel_url: new URL("?checkout=canceled", base).toString(),
+    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][unit_amount]": String(expected * 100),
+    "line_items[0][price_data][product_data][name]": o.plan === "full" ? "HSW365 Full Bundle deposit" : o.plan === "bundle" ? "QUEENEE website deposit + CallTwin initial payment" : "QUEENEE website build deposit",
+    "line_items[0][quantity]": "1",
+    "metadata[order_id]": id,
+    "metadata[purpose]": "website_deposit",
+  });
+  const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": `queenee-deposit-${id}` },
+    body: p,
+  });
+  const session = await r.json();
+  if (!r.ok || !session.url) throw new Error("Stripe checkout session could not be created.");
+  return { url: session.url };
 }
 
 async function recordPayment(body: Record<string, unknown>) {
@@ -306,6 +343,7 @@ Deno.serve(async (req) => {
     switch (body.action) {
       case "order": return json(await createOrder(body, req), 201);
       case "pay": return json(await recordPayment(body));
+      case "card_checkout": return json(await websiteCardCheckout(body));
       case "voice_upload_url": return json(await voiceUploadUrl(body));
       case "voice_list": return json(await voiceList(body));
       case "admin_list": return json(await adminList(body, req));

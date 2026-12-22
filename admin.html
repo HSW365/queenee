@@ -124,7 +124,7 @@ a{color:var(--c)}
         +'<div class="body">'
         +kv('Email','<a href="mailto:'+esc(o.email)+'?subject='+encodeURIComponent('Your QUEENEE website, order '+o.id)+'">'+esc(o.email)+'</a>')
         +kv('Phone',o.phone&&'<a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a>')
-        +kv('Package',o.plan==='video'?'Video Platform (monthly)':o.plan==='voice'?'Voice AI Agent (monthly)':o.plan==='bundle'?'Website + CallTwin':'Website')
+        +kv('Package',o.plan==='video'?'Video Platform (monthly)':o.plan==='voice'?'Voice AI Agent (monthly)':o.plan==='full'?'Full Bundle (QUEENEE, CallTwin, Estimates365, SECURED365 early access)':o.plan==='bundle'?'Website + CallTwin':'Website')
         +(o.plan==='voice'?kv('Voice recordings',(o.voice||[]).length?(o.voice||[]).map((f,i)=>'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0"><audio controls preload="none" src="'+esc(f.url)+'" style="height:34px"></audio><a href="'+esc(f.url)+'" download="'+esc(o.id+'-'+f.name)+'" style="color:var(--c)">Download take '+(i+1)+'</a></div>').join(''):'None saved yet',1):'')
         +kv('Paying by',esc({card:'Card (check Stripe)',cashapp:'Cash App',zelle:'Zelle'}[o.pay_method]||''))
         +(o.plan==='voice'||o.plan==='video'?'':kv('Site',o.site_type==='rebuild'?'Rebuild of '+esc(o.current_url):'New website'))
