@@ -708,7 +708,7 @@ textarea.field{min-height:84px;resize:vertical}
 (function(){
   const C=window.QUEENEE, P=C.prices, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const fmt=n=>'$'+Number(n).toLocaleString('en-US');
-  const today=P.website+P.addon;
+  const today=P.websiteDeposit+P.addon;
   let plan='website', order=null, OWNER=null; // OWNER: PIN session token from the Owner login tab (the backend re-checks it)
   const VP=P.voice||997, VMIN=P.voiceMinutes||5000, VDP=P.video||146;
 
@@ -722,7 +722,7 @@ textarea.field{min-height:84px;resize:vertical}
   $$('[data-p="voiceper"]').forEach(e=>e.textContent=VMIN.toLocaleString('en-US')+' minutes a month included');
   $$('[data-p="today"]').forEach(e=>e.innerHTML=fmt(today)+'<small> today</small>');
   $$('[data-p="later"]').forEach(e=>e.textContent='then '+fmt(P.addon)+'/month for '+P.addonMonths+' months');
-  $$('[data-p="faq"]').forEach(e=>e.textContent=fmt(P.addon)+' is due today with your website. Then '+fmt(P.addon)+' once a month for the next '+P.addonMonths+' months. After the final payment it is paid off.');
+  $('[data-p="faq"]').forEach(e=>e.textContent=fmt(P.addon)+' is due today alongside your website deposit. Then '+fmt(P.addon)+' once a month for the next '+P.addonMonths+' months. After the final payment it is paid off.');
   $$('[data-sched]').forEach(el=>{let h='<div class="now"><b>'+fmt(P.addon)+'</b>Today</div>';for(let i=1;i<=P.addonMonths;i++)h+='<div><b>'+fmt(P.addon)+'</b>Month '+(i+1)+'</div>';el.innerHTML=h});
   $$('[data-mail]').forEach(a=>{a.href='mailto:'+C.contactEmail+(a.dataset.mail==='custom'?'?subject=QUEENEE%20custom%20website%20quote':a.dataset.mail==='voice'?'?subject='+encodeURIComponent('Voice AI agent request')+'&body='+encodeURIComponent('Business name:\nWebsite:\nWhat calls should the agent handle (answer, book, follow up, support)?\nLanguages:\nBest number to reach me:\n'):'');if(!a.textContent)a.textContent=C.contactEmail});
   $$('[data-calltwin]').forEach(a=>a.href=C.calltwinUrl);
