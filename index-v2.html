@@ -546,7 +546,7 @@ textarea.field{min-height:84px;resize:vertical}
 <section class="sec" id="faq"><div class="w faq">
   <div class="sh"><div class="eyebrow">FAQ</div><h2>Straight answers</h2></div>
   <details><summary>I'm an artist with no website. Can I sign up?</summary><p>Yes. Choose "I need a new website" and drop your streaming, video and social links in the form. We build the site from those.</p></details>
-  <details><summary>How do I pay?</summary><p>After you sign up you get an order number. Pay by Zelle or Cash App; card checkout will be offered when an alternative processor is connected. Payments must be verified before work begins. Put your order number in the payment note so we can match it.</p></details>
+  <details><summary>How do I pay?</summary><p>After you sign up you get an order number. Pay by card through Stripe, Cash App or Zelle. For Cash App and Zelle, put your order number in the payment note so we can match it. Payments are verified before work begins.</p></details>
   <details><summary>How long does it take?</summary><p>We confirm your build timeline by email after you sign up, based on the size of your site.</p></details>
   <details><summary>Do I own my website?</summary><p>Yes. The site and its content are yours. We connect it to a domain you own.</p></details>
   <details><summary>Can I add CallTwin later?</summary><p>Yes. Adding it at sign-up means it is trained on your business during the build and connected to your site at launch.</p></details>
@@ -594,7 +594,7 @@ textarea.field{min-height:84px;resize:vertical}
         <button class="pk" data-pick="bundle">
           <span class="tag">FOR BUSINESSES</span>
           <h3>Website + CallTwin</h3>
-          <span class="amt" data-p="today">$599<small> today</small></span><span class="per" data-p="later">then $99/month for 5 months</span>
+          <span class="amt" data-p="today">$849<small> today</small></span><span class="per" data-p="later">then $99/month for 5 months</span>
           <ul><li>Everything in the website</li><li>24/7 AI receptionist for your calls</li><li>Six CallTwin payments, then paid off</li></ul>
           <span class="btn btn-g go">Select</span>
         </button>
@@ -665,7 +665,7 @@ textarea.field{min-height:84px;resize:vertical}
     <div id="stepPay" class="hide">
       <div class="eyebrow">Sign up / Step 3 of 3</div>
       <h2>Choose how to pay</h2>
-      <p class="sub">Your details are saved. Pay by Zelle or Cash App and put your order number in the payment note. We verify receipt before starting work.</p>
+      <p class="sub">Your details are saved. Pay by card, Cash App or Zelle. For Cash App and Zelle, put your order number in the payment note. We verify payment before starting work.</p>
       <div class="order-bar">
         <div><div class="per">Order number</div><div class="oid"><span id="oid"></span><button class="copy" data-copy-el="oid">Copy</button></div></div>
         <div style="text-align:right"><div class="per">Due today</div><div class="due" id="payDue"></div></div>
@@ -721,8 +721,8 @@ textarea.field{min-height:84px;resize:vertical}
   $$('[data-p="video"]').forEach(e=>e.innerHTML=fmt(VDP)+'<small>/mo</small>');
   $$('[data-p="voiceper"]').forEach(e=>e.textContent=VMIN.toLocaleString('en-US')+' minutes a month included');
   $$('[data-p="today"]').forEach(e=>e.innerHTML=fmt(today)+'<small> today</small>');
-  $$('[data-p="later"]').forEach(e=>e.textContent='then '+fmt(P.addon)+'/month for '+P.addonMonths+' months');
-  $('[data-p="faq"]').forEach(e=>e.textContent=fmt(P.addon)+' is due today alongside your website deposit. Then '+fmt(P.addon)+' once a month for the next '+P.addonMonths+' months. After the final payment it is paid off.');
+  $$('[data-p="later"]').forEach(e=>e.textContent='then '+fmt(P.addon)+'/month for '+P.addonMonths+' months, plus '+fmt(P.website-P.websiteDeposit)+' website balance before delivery');
+  $$('[data-p="faq"]').forEach(e=>e.textContent=fmt(P.addon)+' is due today alongside your website deposit. Then '+fmt(P.addon)+' once a month for the next '+P.addonMonths+' months. After the final payment it is paid off.');
   $$('[data-sched]').forEach(el=>{let h='<div class="now"><b>'+fmt(P.addon)+'</b>Today</div>';for(let i=1;i<=P.addonMonths;i++)h+='<div><b>'+fmt(P.addon)+'</b>Month '+(i+1)+'</div>';el.innerHTML=h});
   $$('[data-mail]').forEach(a=>{a.href='mailto:'+C.contactEmail+(a.dataset.mail==='custom'?'?subject=QUEENEE%20custom%20website%20quote':a.dataset.mail==='voice'?'?subject='+encodeURIComponent('Voice AI agent request')+'&body='+encodeURIComponent('Business name:\nWebsite:\nWhat calls should the agent handle (answer, book, follow up, support)?\nLanguages:\nBest number to reach me:\n'):'');if(!a.textContent)a.textContent=C.contactEmail});
   $$('[data-calltwin]').forEach(a=>a.href=C.calltwinUrl);
@@ -748,8 +748,8 @@ textarea.field{min-height:84px;resize:vertical}
     $('#lblGoal').textContent=V?'What calls should the agent handle? (answer, book, follow up, support)':VD?'What will people watch on your platform? (shows, music, live, podcasts...)':'What should the website do for you?';
     $('#chosenName').textContent=VD?'Video Platform: '+fmt(VDP)+'/month':V?'Voice AI Agent: '+fmt(VP)+'/month, '+VMIN.toLocaleString('en-US')+' minutes included':p==='bundle'?'Website + CallTwin: '+fmt(today)+' today, then '+fmt(P.addon)+'/month x '+P.addonMonths:'Website: '+fmt(P.website)+' total, '+fmt(P.websiteDeposit)+' deposit';
     $('#due').textContent=fmt(VD?VDP:V?VP:p==='bundle'?today:P.websiteDeposit);
-    $('#later').textContent=VD?'Then '+fmt(VDP)+' a month. Cancel anytime.':V?'Then '+fmt(VP)+' a month. Cancel anytime.':p==='bundle'?'Then '+fmt(P.addon)+'/month for '+P.addonMonths+' months.':'Remaining '+fmt(P.website-P.websiteDeposit)+' due before delivery.';
-    $('#termsText').textContent=VD?'I understand the Video Platform is '+fmt(VDP)+' a month, the first month is due today, and I can cancel the monthly anytime.':V?'I understand the Voice AI Agent is '+fmt(VP)+' a month with '+VMIN.toLocaleString('en-US')+' minutes included, the first month is due today, and I can cancel the monthly anytime.':'I understand the website is a one-time '+fmt(P.website)+' build'+(p==='bundle'?' and CallTwin is '+fmt(P.addon)+' today plus '+fmt(P.addon)+' a month for '+P.addonMonths+' months.':'.');
+    $('#later').textContent=VD?'Then '+fmt(VDP)+' a month. Cancel anytime.':V?'Then '+fmt(VP)+' a month. Cancel anytime.':p==='bundle'?'Then '+fmt(P.addon)+'/month for '+P.addonMonths+' months, plus the '+fmt(P.website-P.websiteDeposit)+' website balance before delivery.':'Remaining '+fmt(P.website-P.websiteDeposit)+' due before delivery.';
+    $('#termsText').textContent=VD?'I understand the Video Platform is '+fmt(VDP)+' a month, the first month is due today, and I can cancel the monthly anytime.':V?'I understand the Voice AI Agent is '+fmt(VP)+' a month with '+VMIN.toLocaleString('en-US')+' minutes included, the first month is due today, and I can cancel the monthly anytime.':'I understand the website is a one-time '+fmt(P.website)+' build, with '+fmt(P.websiteDeposit)+' due today and '+fmt(P.website-P.websiteDeposit)+' due before delivery'+(p==='bundle'?' and CallTwin is '+fmt(P.addon)+' today plus '+fmt(P.addon)+' a month for '+P.addonMonths+' months.':'.');
     if(OWNER){
       $('#chosenName').textContent+=' · VIP · Owner';
       $('#due').textContent='Free';
@@ -824,8 +824,8 @@ textarea.field{min-height:84px;resize:vertical}
       :o.plan==='voice'
       ?'Secure Stripe checkout for your first '+fmt(VP)+' month. Your order number is attached automatically.'
       :o.plan==='bundle'
-      ?'Secure Stripe checkout for the '+fmt(P.website)+' website. We email an invoice for your first '+fmt(P.addon)+' CallTwin payment.'
-       :'Secure card checkout for the '+fmt(o.amount)+' deposit/initial payment. Payment is verified before work begins.';
+      ?'Secure Stripe checkout for '+fmt(o.amount)+': your '+fmt(P.websiteDeposit)+' website deposit and first '+fmt(P.addon)+' CallTwin payment.'
+      :'Secure Stripe checkout for your '+fmt(o.amount)+' website deposit.';
     if(o.plan==='voice')mountRec('#payRecSlot');
     show('#stepPay');
   }
@@ -853,6 +853,7 @@ textarea.field{min-height:84px;resize:vertical}
     try{
       if(order.plan==='website'||order.plan==='bundle'){
         const result=await api({action:'card_checkout',id:order.id,token:order.token});
+        try{sessionStorage.setItem('queenee_order',JSON.stringify(order))}catch(x){}
         location.href=result.url;
       }else{
         if(!order.cardLink)throw Error('Card checkout is not available for this package.');
@@ -862,6 +863,17 @@ textarea.field{min-height:84px;resize:vertical}
       }
     }catch(x){payErr(x.message);b.disabled=false;b.textContent='Pay by card';}
   });
+  /* Back from Stripe. The signed webhook marks the order paid, never this page. */
+  {const back=new URLSearchParams(location.search).get('checkout');
+   if(back){
+     let o=null;try{o=JSON.parse(sessionStorage.getItem('queenee_order')||'null')}catch(x){}
+     history.replaceState(null,'',location.pathname);
+     if(o&&o.id&&o.pay){
+       open(o.plan);order=o;
+       if(back==='returned'){finish('paid');$('#doneTag').textContent='BACK FROM CHECKOUT';try{sessionStorage.removeItem('queenee_order')}catch(x){}}
+       else{payStep();payErr('Card checkout was canceled. You have not been charged. Choose any payment method below.')}
+     }
+   }}
   /* ---------- voice recorder ---------- */
   const SCRIPTS=[
     'Hi, thanks for calling. I can help you with that today. Can I get your name and the best number to reach you? Perfect. I will send that over right now, and you will get a text confirmation in a minute. Is there anything else I can help you with?',
