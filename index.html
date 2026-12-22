@@ -587,7 +587,7 @@ textarea.field{min-height:84px;resize:vertical}
       <div class="pkgs">
         <button class="pk hl" data-pick="website">
           <h3>Website</h3>
-          <span class="amt" data-p="web">$500</span><span class="per">One-time</span>
+          <span class="amt" data-p="web">$1,500</span><span class="per">total · $750 deposit</span>
           <ul><li>Custom site for artists, businesses or anyone</li><li>New build or rebuild</li><li>Domain connected at launch</li></ul>
           <span class="btn btn-p go">Select</span>
         </button>
@@ -657,7 +657,7 @@ textarea.field{min-height:84px;resize:vertical}
       <label class="terms"><input type="checkbox" id="terms"><span id="termsText"></span></label>
       <div class="err" id="err" role="alert"></div>
       <div class="pay">
-        <div><div class="per">Due today</div><div class="due" id="due">$500</div><div class="later" id="later"></div></div>
+        <div><div class="per">Due today</div><div class="due" id="due">$750</div><div class="later" id="later"></div></div>
         <button class="btn btn-p" id="submitBtn" style="padding:17px 26px;font-size:16px">Save and choose how to pay</button>
       </div>
     </form>
@@ -746,9 +746,9 @@ textarea.field{min-height:84px;resize:vertical}
     $('#siteWrap').classList.toggle('hide',V||VD);if(V||VD){form.siteType.value='new';$('#urlWrap').classList.add('hide')}
     $('#whoStep').textContent=V?'Who is the agent for?':VD?'Who is the platform for?':'Who is the site for?';
     $('#lblGoal').textContent=V?'What calls should the agent handle? (answer, book, follow up, support)':VD?'What will people watch on your platform? (shows, music, live, podcasts...)':'What should the website do for you?';
-    $('#chosenName').textContent=VD?'Video Platform: '+fmt(VDP)+'/month':V?'Voice AI Agent: '+fmt(VP)+'/month, '+VMIN.toLocaleString('en-US')+' minutes included':p==='bundle'?'Website + CallTwin: '+fmt(today)+' today, then '+fmt(P.addon)+'/month x '+P.addonMonths:'Website: '+fmt(P.website)+' one-time';
-    $('#due').textContent=fmt(VD?VDP:V?VP:p==='bundle'?today:P.website);
-    $('#later').textContent=VD?'Then '+fmt(VDP)+' a month. Cancel anytime.':V?'Then '+fmt(VP)+' a month. Cancel anytime.':p==='bundle'?'Then '+fmt(P.addon)+'/month for '+P.addonMonths+' months.':'No recurring charges.';
+    $('#chosenName').textContent=VD?'Video Platform: '+fmt(VDP)+'/month':V?'Voice AI Agent: '+fmt(VP)+'/month, '+VMIN.toLocaleString('en-US')+' minutes included':p==='bundle'?'Website + CallTwin: '+fmt(today)+' today, then '+fmt(P.addon)+'/month x '+P.addonMonths:'Website: '+fmt(P.website)+' total, '+fmt(P.websiteDeposit)+' deposit';
+    $('#due').textContent=fmt(VD?VDP:V?VP:p==='bundle'?today:P.websiteDeposit);
+    $('#later').textContent=VD?'Then '+fmt(VDP)+' a month. Cancel anytime.':V?'Then '+fmt(VP)+' a month. Cancel anytime.':p==='bundle'?'Then '+fmt(P.addon)+'/month for '+P.addonMonths+' months.':'Remaining '+fmt(P.website-P.websiteDeposit)+' due before delivery.';
     $('#termsText').textContent=VD?'I understand the Video Platform is '+fmt(VDP)+' a month, the first month is due today, and I can cancel the monthly anytime.':V?'I understand the Voice AI Agent is '+fmt(VP)+' a month with '+VMIN.toLocaleString('en-US')+' minutes included, the first month is due today, and I can cancel the monthly anytime.':'I understand the website is a one-time '+fmt(P.website)+' build'+(p==='bundle'?' and CallTwin is '+fmt(P.addon)+' today plus '+fmt(P.addon)+' a month for '+P.addonMonths+' months.':'.');
     if(OWNER){
       $('#chosenName').textContent+=' · VIP · Owner';
@@ -818,14 +818,14 @@ textarea.field{min-height:84px;resize:vertical}
     $('#payDue').textContent=amt;$('#cashAmt').textContent=amt;$('#zelleAmt').textContent=amt;
     $('#cashtag').textContent=p.cashtag;$('#cashOpen').href='https://cash.app/'+encodeURIComponent(p.cashtag).replace('%24','$')+'/'+o.amount;
     $('#zelle').textContent=p.zelle;$('#payee').textContent=p.payee;
-    $('#mCash').classList.toggle('hide',!p.cashtag);$('#mZelle').classList.toggle('hide',!p.zelle);const cardLink=o.plan==='voice'?p.stripeVoice:o.plan==='video'?p.stripeVideo:p.stripe;o.cardLink=cardLink;$('#mCard').classList.toggle('hide',!cardLink);
+    $('#mCash').classList.toggle('hide',!p.cashtag);$('#mZelle').classList.toggle('hide',!p.zelle);const cardLink=o.plan==='voice'?p.stripeVoice:o.plan==='video'?p.stripeVideo:'';o.cardLink=cardLink;$('#mCard').classList.toggle('hide',!cardLink);
     $('#cardText').textContent=o.plan==='video'
       ?'Secure Stripe checkout for your first '+fmt(VDP)+' month. Your order number is attached automatically.'
       :o.plan==='voice'
       ?'Secure Stripe checkout for your first '+fmt(VP)+' month. Your order number is attached automatically.'
       :o.plan==='bundle'
       ?'Secure Stripe checkout for the '+fmt(P.website)+' website. We email an invoice for your first '+fmt(P.addon)+' CallTwin payment.'
-      :'Secure Stripe checkout for '+fmt(P.website)+'. Your order number is attached automatically.';
+      :'Website deposit is '+fmt(P.websiteDeposit)+'. Card checkout will be available once the deposit-specific Stripe link is verified.';
     if(o.plan==='voice')mountRec('#payRecSlot');
     show('#stepPay');
   }
@@ -833,7 +833,7 @@ textarea.field{min-height:84px;resize:vertical}
     order.done=true;
     const o=order;
     $('#doneTag').textContent=kind==='comp'?(OWNER?'VIP · OWNER ORDER':'OWNER ORDER'):'PAYMENT REPORTED';
-    $('#doneTitle').textContent=kind==='comp'?'Order saved':'You are in the build queue';
+    $('#doneTitle').textContent=kind==='comp'?'Order saved':'Payment awaiting verification';
     $('#doneText').innerHTML=kind==='comp'
       ?'Order <b>'+o.id+'</b> is saved with no payment due.'
       :'Order <b>'+o.id+'</b>. We match your payment to this order number, then email <b></b> to start your build. Keep this number for your records.';
