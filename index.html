@@ -546,7 +546,7 @@ textarea.field{min-height:84px;resize:vertical}
 <section class="sec" id="faq"><div class="w faq">
   <div class="sh"><div class="eyebrow">FAQ</div><h2>Straight answers</h2></div>
   <details><summary>I'm an artist with no website. Can I sign up?</summary><p>Yes. Choose "I need a new website" and drop your streaming, video and social links in the form. We build the site from those.</p></details>
-  <details><summary>How do I pay?</summary><p>After you sign up you get an order number and three ways to pay: card through Stripe, Cash App to $hsw365, or Zelle. Put your order number in the payment note so we can match it.</p></details>
+  <details><summary>How do I pay?</summary><p>After you sign up you get an order number. Pay by Zelle or Cash App; card checkout will be offered when an alternative processor is connected. Payments must be verified before work begins. Put your order number in the payment note so we can match it.</p></details>
   <details><summary>How long does it take?</summary><p>We confirm your build timeline by email after you sign up, based on the size of your site.</p></details>
   <details><summary>Do I own my website?</summary><p>Yes. The site and its content are yours. We connect it to a domain you own.</p></details>
   <details><summary>Can I add CallTwin later?</summary><p>Yes. Adding it at sign-up means it is trained on your business during the build and connected to your site at launch.</p></details>
@@ -665,7 +665,7 @@ textarea.field{min-height:84px;resize:vertical}
     <div id="stepPay" class="hide">
       <div class="eyebrow">Sign up / Step 3 of 3</div>
       <h2>Choose how to pay</h2>
-      <p class="sub">Your details are saved. Pay with any method below and put your order number in the payment note.</p>
+      <p class="sub">Your details are saved. Pay by Zelle or Cash App and put your order number in the payment note. We verify receipt before starting work.</p>
       <div class="order-bar">
         <div><div class="per">Order number</div><div class="oid"><span id="oid"></span><button class="copy" data-copy-el="oid">Copy</button></div></div>
         <div style="text-align:right"><div class="per">Due today</div><div class="due" id="payDue"></div></div>
@@ -836,7 +836,7 @@ textarea.field{min-height:84px;resize:vertical}
     $('#doneTitle').textContent=kind==='comp'?'Order saved':'Payment awaiting verification';
     $('#doneText').innerHTML=kind==='comp'
       ?'Order <b>'+o.id+'</b> is saved with no payment due.'
-      :'Order <b>'+o.id+'</b>. We match your payment to this order number, then email <b></b> to start your build. Keep this number for your records.';
+       :'Order <b>'+o.id+'</b>. We will verify the payment against this order number before starting your build, then email <b></b>. Keep this number for your records.';
     const b=$('#doneText').querySelectorAll('b')[1];if(b)b.textContent=o.email;
     if(o.plan==='voice')mountRec('#doneRecSlot');
     show('#stepDone');
