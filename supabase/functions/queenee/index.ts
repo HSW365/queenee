@@ -250,6 +250,43 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
   return { id: row.id, token, amountDue, comp, plan, payment: comp ? null : await paymentSettings(), prices: PRICES };
 }
 
+// Creates an order-specific Stripe Checkout session for website deposits only.
+// Requires STRIPE_SECRET_KEY in the Edge Function environment; no generic payment link.
+async function websiteCardCheckout(body: Record<string, unknown>) {
+  const key = Deno.env.get("STRIPE_SECRET_KEY");
+  if (!key) throw new UserError("Card checkout is not configured yet. Please use Zelle or Cash App.");
+  const id = clean(body.id, 20), token = clean(body.token, 64);
+  const rows = await db(`queenee_orders?select=id,token,plan,status,amount_due,email,comp&id=eq.${encodeURIComponent(id)}`);
+  const o = rows[0];
+  if (!o || !safeEqual(o.token, token)) throw new UserError("We could not find that order.");
+  if (o.comp || !["website", "bundle"].includes(o.plan)) throw new UserError("This checkout is only for website deposits.");
+  if (!["new", "checkout_started", "payment_reported"].includes(o.status)) throw new UserError("This order is not awaiting a deposit.");
+  const expected = PRICES.websiteDeposit + (o.plan === "bundle" ? PRICES.addon : 0);
+  if (o.amount_due !== expected) throw new UserError("Order amount needs review before checkout.");
+  const base = Deno.env.get("QUEENEE_PUBLIC_URL") || "https://hsw365.github.io/queenee/";
+  const p = new URLSearchParams({
+    mode: "payment",
+    client_reference_id: id,
+    customer_email: o.email,
+    success_url: new URL("?checkout=returned", base).toString(),
+    cancel_url: new URL("?checkout=canceled", base).toString(),
+    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][unit_amount]": String(expected * 100),
+    "line_items[0][price_data][product_data][name]": o.plan === "bundle" ? "QUEENEE website deposit + CallTwin initial payment" : "QUEENEE website build deposit",
+    "line_items[0][quantity]": "1",
+    "metadata[order_id]": id,
+    "metadata[purpose]": "website_deposit",
+  });
+  const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": `queenee-deposit-${id}` },
+    body: p,
+  });
+  const session = await r.json();
+  if (!r.ok || !session.url) throw new Error("Stripe checkout session could not be created.");
+  return { url: session.url };
+}
+
 async function recordPayment(body: Record<string, unknown>) {
   const id = clean(body.id, 20), token = clean(body.token, 64), method = String(body.method);
   if (!METHODS.includes(method)) throw new UserError("Choose card, Cash App or Zelle.");
@@ -306,6 +343,7 @@ Deno.serve(async (req) => {
     switch (body.action) {
       case "order": return json(await createOrder(body, req), 201);
       case "pay": return json(await recordPayment(body));
+      case "card_checkout": return json(await websiteCardCheckout(body));
       case "voice_upload_url": return json(await voiceUploadUrl(body));
       case "voice_list": return json(await voiceList(body));
       case "admin_list": return json(await adminList(body, req));
