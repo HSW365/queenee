@@ -15,7 +15,7 @@ const VOICE_MAX_FILES = 8;
 async function paymentSettings() {
   const r = await db("queenee_settings?select=stripe_link,stripe_voice_link,stripe_video_link,cashapp_tag,zelle_handle,payee&id=eq.1");
   const s = r[0] || {};
-  return { stripe: s.stripe_link || "", stripeVoice: s.stripe_voice_link || "", stripeVideo: s.stripe_video_link || "", cashtag: s.cashapp_tag || "", zelle: s.zelle_handle || "", payee: s.payee || "HSW365 Media LLC" };
+  return { card: !!Deno.env.get("STRIPE_SECRET_KEY"), stripe: s.stripe_link || "", stripeVoice: s.stripe_voice_link || "", stripeVideo: s.stripe_video_link || "", cashtag: s.cashapp_tag || "", zelle: s.zelle_handle || "", payee: s.payee || "HSW365 Media LLC" };
 }
 const OWNER_EMAILS = ["hsw365media@gmail.com", "hoodstarent365@gmail.com"];
 // HSW365 owner PIN service. The PIN-only "Owner login" tab (owner-login.js v3) gets a signed session token from it;

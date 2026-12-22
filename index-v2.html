@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QUEENEE | Websites for indie artists and businesses | HSW365</title>
-<meta name="description" content="QUEENEE builds real websites for indie artists, business owners and anyone who needs one. Music, videos, merch, booking and contact in one place you own. Pay by card, Cash App or Zelle.">
+<meta name="description" content="QUEENEE builds real websites for indie artists, business owners and anyone who needs one. Music, videos, merch, booking and contact in one place you own. Pay by Cash App or Zelle.">
 <meta property="og:title" content="QUEENEE | More than a link in bio">
 <meta property="og:description" content="Your own website, built for you. For indie artists, businesses and anyone who needs one.">
 <meta property="og:type" content="website">
@@ -546,14 +546,14 @@ textarea.field{min-height:84px;resize:vertical}
       <button class="btn btn-g" data-open="video">Choose video platform</button>
     </article>
   </div>
-  <div class="ways"><span>Pay your way:</span><span class="w-chip">Card</span><span class="w-chip">Cash App <b>$hsw365</b></span><span class="w-chip">Zelle</span></div>
+  <div class="ways"><span>Pay your way:</span><span class="w-chip">Cash App <b>$hsw365</b></span><span class="w-chip">Zelle</span></div>
   <p style="color:var(--m2);font-size:14px;margin-top:16px">Bigger project with a store, member area or custom features? <a data-mail="custom" style="color:var(--c);cursor:pointer">Request a custom quote</a>.</p>
 </div></section>
 
 <section class="sec" id="faq"><div class="w faq">
   <div class="sh"><div class="eyebrow">FAQ</div><h2>Straight answers</h2></div>
   <details><summary>I'm an artist with no website. Can I sign up?</summary><p>Yes. Choose "I need a new website" and drop your streaming, video and social links in the form. We build the site from those.</p></details>
-  <details><summary>How do I pay?</summary><p>After you sign up you get an order number. Pay by card through Stripe, Cash App or Zelle. For Cash App and Zelle, put your order number in the payment note so we can match it. Payments are verified before work begins.</p></details>
+  <details><summary>How do I pay?</summary><p>After you sign up you get an order number. Pay by Cash App or Zelle and put your order number in the payment note so we can match it. Payments are verified before work begins.</p></details>
   <details><summary>How long does it take?</summary><p>We confirm your build timeline by email after you sign up, based on the size of your site.</p></details>
   <details><summary>Do I own my website?</summary><p>Yes. The site and its content are yours. We connect it to a domain you own.</p></details>
   <details><summary>Can I add CallTwin later?</summary><p>Yes. Adding it at sign-up means it is trained on your business during the build and connected to your site at launch.</p></details>
@@ -679,7 +679,7 @@ textarea.field{min-height:84px;resize:vertical}
     <div id="stepPay" class="hide">
       <div class="eyebrow">Sign up / Step 3 of 3</div>
       <h2>Choose how to pay</h2>
-      <p class="sub">Your details are saved. Pay by card, Cash App or Zelle. For Cash App and Zelle, put your order number in the payment note. We verify payment before starting work.</p>
+      <p class="sub">Your details are saved. Pay with any method below and put your order number in the payment note. We verify payment before starting work.</p>
       <div class="order-bar">
         <div><div class="per">Order number</div><div class="oid"><span id="oid"></span><button class="copy" data-copy-el="oid">Copy</button></div></div>
         <div style="text-align:right"><div class="per">Due today</div><div class="due" id="payDue"></div></div>
@@ -841,7 +841,7 @@ textarea.field{min-height:84px;resize:vertical}
     $('#payDue').textContent=amt;$('#cashAmt').textContent=amt;$('#zelleAmt').textContent=amt;
     $('#cashtag').textContent=p.cashtag;$('#cashOpen').href='https://cash.app/'+encodeURIComponent(p.cashtag).replace('%24','$')+'/'+o.amount;
     $('#zelle').textContent=p.zelle;$('#payee').textContent=p.payee;
-    $('#mCash').classList.toggle('hide',!p.cashtag);$('#mZelle').classList.toggle('hide',!p.zelle);const cardLink=o.plan==='voice'?p.stripeVoice:o.plan==='video'?p.stripeVideo:null;o.cardLink=cardLink;$('#mCard').classList.toggle('hide',o.plan==='voice'||o.plan==='video'?!cardLink:false);
+    $('#mCash').classList.toggle('hide',!p.cashtag);$('#mZelle').classList.toggle('hide',!p.zelle);const cardLink=o.plan==='voice'?p.stripeVoice:o.plan==='video'?p.stripeVideo:null;o.cardLink=cardLink;$('#mCard').classList.toggle('hide',o.plan==='voice'||o.plan==='video'?!cardLink:!p.card);
     $('#cardText').textContent=o.plan==='video'
       ?'Secure Stripe checkout for your first '+fmt(VDP)+' month. Your order number is attached automatically.'
       :o.plan==='voice'
