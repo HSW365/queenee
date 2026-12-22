@@ -818,14 +818,14 @@ textarea.field{min-height:84px;resize:vertical}
     $('#payDue').textContent=amt;$('#cashAmt').textContent=amt;$('#zelleAmt').textContent=amt;
     $('#cashtag').textContent=p.cashtag;$('#cashOpen').href='https://cash.app/'+encodeURIComponent(p.cashtag).replace('%24','$')+'/'+o.amount;
     $('#zelle').textContent=p.zelle;$('#payee').textContent=p.payee;
-    $('#mCash').classList.toggle('hide',!p.cashtag);$('#mZelle').classList.toggle('hide',!p.zelle);const cardLink=o.plan==='voice'?p.stripeVoice:o.plan==='video'?p.stripeVideo:'';o.cardLink=cardLink;$('#mCard').classList.toggle('hide',!cardLink);
+    $('#mCash').classList.toggle('hide',!p.cashtag);$('#mZelle').classList.toggle('hide',!p.zelle);const cardLink=o.plan==='voice'?p.stripeVoice:o.plan==='video'?p.stripeVideo:null;o.cardLink=cardLink;$('#mCard').classList.toggle('hide',o.plan==='voice'||o.plan==='video'?!cardLink:false);
     $('#cardText').textContent=o.plan==='video'
       ?'Secure Stripe checkout for your first '+fmt(VDP)+' month. Your order number is attached automatically.'
       :o.plan==='voice'
       ?'Secure Stripe checkout for your first '+fmt(VP)+' month. Your order number is attached automatically.'
       :o.plan==='bundle'
       ?'Secure Stripe checkout for the '+fmt(P.website)+' website. We email an invoice for your first '+fmt(P.addon)+' CallTwin payment.'
-      :'Website deposit is '+fmt(P.websiteDeposit)+'. Card checkout will be available once the deposit-specific Stripe link is verified.';
+       :'Secure card checkout for the '+fmt(o.amount)+' deposit/initial payment. Payment is verified before work begins.';
     if(o.plan==='voice')mountRec('#payRecSlot');
     show('#stepPay');
   }
@@ -850,9 +850,17 @@ textarea.field{min-height:84px;resize:vertical}
   }));
   $('#cardGo').addEventListener('click',async()=>{
     const b=$('#cardGo');b.disabled=true;b.textContent='Opening secure checkout...';
-    try{await api({action:'pay',id:order.id,token:order.token,method:'card'})}catch(x){}
-    const u=new URL(order.cardLink);u.searchParams.set('client_reference_id',order.id);u.searchParams.set('prefilled_email',order.email);
-    location.href=u.toString();
+    try{
+      if(order.plan==='website'||order.plan==='bundle'){
+        const result=await api({action:'card_checkout',id:order.id,token:order.token});
+        location.href=result.url;
+      }else{
+        if(!order.cardLink)throw Error('Card checkout is not available for this package.');
+        await api({action:'pay',id:order.id,token:order.token,method:'card'});
+        const u=new URL(order.cardLink);u.searchParams.set('client_reference_id',order.id);u.searchParams.set('prefilled_email',order.email);
+        location.href=u.toString();
+      }
+    }catch(x){payErr(x.message);b.disabled=false;b.textContent='Pay by card';}
   });
   /* ---------- voice recorder ---------- */
   const SCRIPTS=[
