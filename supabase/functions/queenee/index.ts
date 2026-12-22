@@ -8,7 +8,7 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 // voice: Voice AI Agent, billed monthly. First month is due at sign-up.
 // video: Video Platform (your own video and streaming network), billed monthly.
-const PRICES = { website: 500, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146 };
+const PRICES = { website: 1500, websiteDeposit: 750, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146 };
 const VOICE_BUCKET = "queenee-voice";
 const VOICE_MAX_FILES = 8;
 // Payment handles live in the queenee_settings table so they can change without a redeploy.
@@ -237,7 +237,7 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
   }
 
   const comp = OWNER_EMAILS.includes(email);
-  const amountDue = comp ? 0 : plan === "voice" ? PRICES.voice : plan === "video" ? PRICES.video : PRICES.website + (plan === "bundle" ? PRICES.addon : 0);
+  const amountDue = comp ? 0 : plan === "voice" ? PRICES.voice : plan === "video" ? PRICES.video : PRICES.websiteDeposit + (plan === "bundle" ? PRICES.addon : 0);
   const token = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const row = {
     id: newId(), token, status: comp ? "paid" : "new", client_type: clientType, site_type: siteType, plan,
