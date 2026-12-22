@@ -1,56 +1,206 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><meta name=robots content="noindex,nofollow"><title>Private contractor preview • QUEENEE</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Private website preview by QUEENEE</title>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:var(--dark);--dark:#14392f;--accent:#f5d477;font:16px/1.5 Arial,sans-serif;overflow-wrap:anywhere}body.t1{--dark:#42261d;--accent:#ffac72}body.t2{--dark:#112f4d;--accent:#83def0}
-main,header,footer{max-width:1120px;margin:auto;padding:20px 5%}aside,nav,header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}aside{padding:12px 5%;background:#141819;color:white;font-size:14px}header{font-size:21px;font-weight:bold}nav{font-size:15px}button,a{cursor:pointer;color:inherit;font:inherit;font-weight:bold}button,.cta{display:inline-block;background:var(--accent);color:#142026;border:0;border-radius:6px;padding:12px 18px;text-decoration:none}button:disabled{opacity:.55}nav button,footer button{padding:6px 0;background:none;color:inherit;border-radius:0;border-bottom:2px solid}h1{font: bold clamp(40px,5vw,72px)/1.02 Georgia;letter-spacing:-.04em;margin:22px 0}h2{font: bold 30px Georgia;margin:15px 0}small{letter-spacing:2px;font-size:12px;font-weight:bold;text-transform:uppercase}section{padding:clamp(20px,4vw,48px);border-radius:14px;background:white;margin-bottom:22px}.hero{background:var(--dark);color:white;display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:18px}.hero p{font-size:19px;margin:0 0 28px}svg{width:100%;color:var(--accent)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}input,select,textarea{width:100%;font:inherit;color:inherit;padding:12px;border-radius:6px;border:1px solid #89938e;background:#fff;margin:5px 0 16px}input[type=checkbox]{width:auto}label{font-weight:bold}footer{border-top:1px solid #ccc;font-size:14px}#msg{color:#942c1b;font-weight:bold}form{max-width:680px}.card{border:1px solid #d7d8cf;background:transparent;padding:20px;text-align:left;color:inherit}.card:hover{background:var(--accent)}.number{display:block;font-size:12px;letter-spacing:2px;margin-bottom:10px} @media(max-width:650px){.grid,.hero{grid-template-columns:1fr}svg{max-height:175px}header{font-size:18px}nav{gap:12px}aside{gap:7px}aside button{padding:7px 12px}main{padding-top:6px}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:70px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.55 var(--text),system-ui,sans-serif;overflow-wrap:anywhere;
+ --ink:#1c2226;--paper:#f2f4f4;--deep:#23292d;--pop:#2b57e6;--onpop:#fff;--rule:#c3cacc;--soft:#59646a;--head:"Barlow Condensed";--text:"Barlow";--hw:700;--hs:1;--ht:-.012em;--r:2px}
+body.stone{--hs:1.12}
+body.green{--ink:#17291d;--paper:#f5f8f1;--deep:#1c3a27;--pop:#c5e063;--onpop:#17291d;--rule:#c4d2c0;--soft:#52664f;--head:"Bricolage Grotesque";--text:"Bricolage Grotesque";--hw:700;--hs:.84;--ht:-.035em;--r:18px}
+body.handy{--ink:#1d1f24;--paper:#fff;--deep:#26282e;--pop:#d3261b;--onpop:#fff;--rule:#cfd2d8;--soft:#5d626c;--head:"Archivo";--text:"Archivo";--hw:800;--hs:.8;--ht:-.03em;--r:0px}
+body.sky{--ink:#0c2340;--paper:#f4f8fc;--deep:#0c2f5c;--pop:#ffd9c2;--onpop:#0c2340;--rule:#c0d1e2;--soft:#4b6280;--head:"Outfit";--text:"Outfit";--hw:600;--hs:.88;--ht:-.035em;--r:999px}
+body.coast{--ink:#152536;--paper:#f3f5f6;--deep:#152b40;--pop:#f08a4b;--onpop:#152536;--rule:#c5ced5;--soft:#546676;--head:"Young Serif";--text:"Figtree";--hw:400;--hs:.8;--ht:-.02em;--r:4px}
+img{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+h1,h2,h3{font-family:var(--head),sans-serif;font-weight:var(--hw);letter-spacing:var(--ht);margin:0;text-wrap:balance}
+body.handy h1,body.handy h2,body.handy .name,body.handy .job,body.handy .big{font-stretch:118%}
+h2{font-size:calc(clamp(38px,5.4vw,76px)*var(--hs));line-height:1}
+p{margin:0;max-width:58ch}
+.wrap{width:min(1360px,100%);margin-inline:auto;padding-inline:clamp(20px,4.5vw,72px)}
+/* preview bar */
+#bar{background:#000;color:#ece6d8;position:relative;z-index:20}
+#bar .wrap{display:flex;align-items:center;gap:14px;min-height:60px;font-size:15px;line-height:1.3}
+#bar img{height:40px;width:auto}
+#bar span{flex:1}
+#bar button{background:#ece6d8;color:#000;border:0;padding:11px 18px;border-radius:3px;font-weight:600;white-space:nowrap}
+/* buttons */
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 28px;background:var(--pop);color:var(--onpop);border:0;border-radius:var(--r);font-weight:600;font-size:18px;text-decoration:none;line-height:1.2;text-align:center}
+.go:hover{filter:brightness(1.07)}
+.go:disabled{opacity:.55}
+.plain{background:none;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;font-weight:600}
+/* hero */
+.hero{position:relative;min-height:min(860px,calc(100svh - 60px));display:flex;flex-direction:column;color:#fff;background:var(--deep);isolation:isolate;overflow:hidden}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,14,20,.62) 0,rgba(8,14,20,.12) 30%,rgba(8,14,20,.2) 48%,rgba(8,14,20,.84) 100%)}
+.top{display:flex;align-items:center;gap:28px;padding-block:22px}
+.name{font-family:var(--head),sans-serif;font-weight:var(--hw);font-size:clamp(21px,2vw,28px);line-height:1.05;flex:1;letter-spacing:var(--ht)}
+.top nav{display:flex;gap:26px}
+.top nav a{text-decoration:none;font-weight:500;padding:8px 0}
+.top nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.tel{font-weight:600;text-decoration:none;white-space:nowrap;border:1.5px solid currentColor;border-radius:var(--r);padding:11px 20px}
+.pitch{margin-top:auto;padding-block:40px clamp(34px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 60px;align-items:end}
+h1{font-size:calc(clamp(52px,8.7vw,138px)*var(--hs));line-height:.93;max-width:12.5em}
+.pitch p{font-size:clamp(18px,1.6vw,22px);margin-top:20px}
+.pitch .acts{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:250px}
+/* jobs */
+.jobs{display:grid;grid-template-columns:1fr 1fr;min-height:760px;background:var(--deep);color:#fff}
+.pick{padding:clamp(44px,6vw,96px) clamp(20px,4.5vw,72px);display:flex;flex-direction:column}
+.pick h2{font-size:calc(clamp(26px,2.4vw,34px)*var(--hs));line-height:1.1;margin-bottom:clamp(22px,3vw,40px)}
+.job{display:block;width:100%;background:none;border:0;border-top:1px solid rgba(255,255,255,.24);text-align:left;padding:clamp(14px,1.7vw,24px) 0;font-family:var(--head),sans-serif;font-weight:var(--hw);font-size:calc(clamp(38px,4.9vw,74px)*var(--hs));line-height:1;letter-spacing:var(--ht);color:rgba(255,255,255,.56);transition:color .2s,padding .3s}
+.job:last-of-type{border-bottom:1px solid rgba(255,255,255,.24)}
+.job:hover{color:#fff}
+.job[aria-pressed=true]{color:#fff;padding-left:22px;box-shadow:inset 6px 0 0 var(--pop)}
+.pick .go{margin-top:clamp(26px,3vw,44px);align-self:flex-start}
+.shots{position:relative;overflow:hidden;min-height:420px}
+.shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s}
+.shots img.on{opacity:1}
+/* steps */
+.steps{padding-block:clamp(70px,9vw,140px)}
+.steps ol{list-style:none;padding:0;margin:clamp(34px,4vw,64px) 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,70px);counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:20px}
+.steps li:before{content:counter(s);font-family:var(--head),sans-serif;font-weight:var(--hw);font-size:calc(64px*var(--hs));line-height:1;display:block;margin-bottom:18px}
+.steps h3{font-size:calc(clamp(25px,2.1vw,32px)*var(--hs));line-height:1.1;margin-bottom:10px}
+.steps p{color:var(--soft)}
+/* photos */
+.photos{display:grid;grid-template-columns:1.7fr 1fr;gap:clamp(8px,1vw,16px)}
+.photos img{width:100%;height:clamp(300px,46vw,680px);object-fit:cover}
+.note{padding-block:18px 0;color:var(--soft);font-size:16px}
+/* estimate */
+.est{padding-block:clamp(70px,9vw,140px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,6vw,110px)}
+.est .side p{margin-top:22px;color:var(--soft)}
+fieldset{border:0;margin:0 0 30px;padding:0;min-width:0}
+legend,label{font-weight:600;padding:0}
+legend{margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips span{display:block;padding:13px 20px;border:1.5px solid var(--rule);border-radius:var(--r);background:#fff}
+.chips input:checked+span{background:var(--deep);border-color:var(--deep);color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--pop);outline-offset:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.in{display:block;margin-bottom:20px}
+.in input,.in textarea{display:block;width:100%;margin-top:8px;padding:15px 16px;border:1.5px solid var(--rule);border-radius:min(var(--r),14px);background:#fff;font-weight:400}
+.in textarea{min-height:120px;resize:vertical}
+.in input[readonly]{background:transparent}
+.done{margin-top:22px;padding:22px;border-left:6px solid var(--pop);background:#fff}
+/* contact */
+.call{background:var(--pop);color:var(--onpop);padding-block:clamp(60px,8vw,120px)}
+.call .big{display:block;font-family:var(--head),sans-serif;font-weight:var(--hw);font-size:calc(clamp(50px,11.6vw,190px)*var(--hs));line-height:.95;letter-spacing:var(--ht);text-decoration:none;margin:14px 0 26px;white-space:nowrap}
+.call .row{display:flex;flex-wrap:wrap;gap:10px 44px;font-size:clamp(18px,1.5vw,21px);font-weight:500}
+footer{background:#000;color:#ece6d8}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:16px 30px;padding-block:30px;font-size:15px}
+footer img{height:64px;width:auto}
+footer span{flex:1;min-width:210px}
+/* sign-up and order */
+.sheet{padding-block:clamp(44px,6vw,90px);max-width:880px}
+.sheet h2{margin-bottom:20px}
+.sheet p{margin-bottom:22px}
+.price{display:flex;flex-wrap:wrap;gap:14px 46px;margin:0 0 30px;padding:24px 0;border-block:3px solid var(--ink)}
+.price div{font-size:16px;color:var(--soft)}
+.price b{display:block;font-family:var(--head),sans-serif;font-weight:var(--hw);font-size:calc(46px*var(--hs));line-height:1.05;color:var(--ink)}
+.agree{display:flex;gap:12px;align-items:flex-start;margin-bottom:22px;font-weight:500}
+.agree input{width:22px;height:22px;margin:3px 0 0;flex:none}
+.pays{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+#msg:not(:empty){margin:0;padding:18px clamp(20px,4.5vw,72px);max-width:none;background:#fff1ee;color:#8c1d10;font-weight:600}
+.load{padding:120px 24px;text-align:center}
+@media(max-width:900px){
+ .top nav{display:none}.pitch{grid-template-columns:1fr}.pitch .acts{min-width:0}
+ .jobs{display:flex;flex-direction:column-reverse;min-height:0}.shots{min-height:0;height:62vw}
+ .steps ol,.est,.photos,.two{grid-template-columns:1fr}.photos img{height:66vw}.steps ol{gap:36px}
+ .hero{min-height:calc(100svh - 74px)}
+}
+@media(max-width:520px){body{font-size:17px}#bar .wrap{padding-block:10px;gap:10px;font-size:13px}#bar img{height:34px}#bar button{padding:10px 12px;font-size:14px}.tel{padding:9px 13px;font-size:15px}.top{gap:14px}.pick .go,.est .go{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
-<aside id=bar>QUEENEE / Private website preview</aside><header id=top></header><main><div id=view>Loading your preview…</div><p id=msg role=alert></p></main><footer id=foot></footer>
+</head>
+<body>
+<div id="bar"></div>
+<p id="msg" role="alert"></p>
+<main id="view"><p class="load">Loading your preview…</p></main>
+<footer id="foot"></footer>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),invite=location.hash.slice(1);
-let demo,d,registered,auth,result;
+let demo,d,registered,auth,result,job=0;
 async function api(action,data={}){
  const r=await fetch('https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/queenee-contractors',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,action,invite}),signal:AbortSignal.timeout(18000)});
  const x=await r.json();if(x.error||!r.ok)throw Error(x.error||'Please try again.');return x
 }
-function btn(label,go){return '<button type=button data-go="'+go+'">'+esc(label)+'</button>'}
-function field(label,k,v='',attrs=''){return '<label>'+label+'<input required maxlength=160 name="'+k+'" value="'+esc(v)+'" '+attrs+'></label>'}
-function art(){return '<svg viewBox="0 0 320 300" aria-hidden="true"><circle cx="208" cy="96" r="68" fill="currentColor"/><g stroke="currentColor" stroke-width="3" fill="var(--dark)" stroke-linejoin="round"><path d="M18 175L116 75H223L309 175H18Z"/><path d="M37 177L116 93L195 177V245H37Z M195 177H293V245H195 M95 245V184H140V245 M214 194H270V225H214Z M242 194V225 M0 245H320"/>'+(d.theme===2?'<path d="M193 172H307V183H193Z M285 183V248H309" stroke-width="6"/>':'<path d="M95 245L27 300M140 245L227 300M72 264H170M49 282H198M37 210H75V245M37 226H75"/>')+'</g></svg>'}
+/* Stand-in photography: free-license Unsplash photos, matched to the services each business lists. */
+const PH={patio:'1787491581073-5092d753e225',stamped:'1780838446281-9394772d07a8',drive:'1783125127341-81112b795c23',mason:'1570894410457-adb47d89a36b',wall:'1608947273783-c5d1ff5771ca',pour:'1685464196387-854858ce0f4f',chute:'1574757987642-5755f0839101',steps:'1761637823276-7d714eb45cb1',fire:'1782914550645-bfe5e5e54bff',slab:'1792628953670-e9e307fa546d',
+ pipe:'1676210134188-4c05dd172f89',wood:'1589939705384-5185137a7f0f',paint:'1693985120993-e9b203ce7631',drill:'1504148455328-c376907d081c',lawn:'1558904541-efa843a96f01',dig:'1605117882932-f9e32b03fea9',soil:'1416879595882-3373a0480b5b',yard:'1792628953592-e42aa7649e88',fence:'1748908271592-d9d5690b288b',deck:'1792630862625-3881c20699ba',
+ gutter:'1524568292009-5c8f3fe5dcc7',rain:'1600093652298-e57ee8aba769',down:'1654531015087-8cc3d04d1b2d',old:'1744044155829-610dded4cead',siding:'1503594384566-461fe158e797',plan:'1503387762-592deb58ef4e'};
+const LOOK={stone:['mason',['drive','pour']],green:['dig',['yard','steps']],handy:['wood',['drill','paint']],sky:['gutter',['siding','rain']],coast:['fire',['patio','deck']]};
+const RULES=[[/downspout/i,['down']],[/replac/i,['old']],[/other gutter/i,['rain','siding']],[/gutter/i,['gutter','siding']],[/stamp/i,['stamped','patio']],[/fence|railing/i,['fence','yard']],[/deck/i,['deck']],[/fire/i,['fire']],[/paver|walk|step/i,['steps','stamped']],[/patio/i,['patio','stamped']],[/drive/i,['drive','slab']],[/block|foot|found|concrete|slab/i,['pour','slab','chute']],[/stone|mason|veneer|wall/i,['mason','wall']],[/plumb|pipe/i,['pipe']],[/fram|carp|wood/i,['wood']],[/paint/i,['paint']],[/mulch|bed|soil|garden/i,['soil','dig']],[/lawn|sod|mow/i,['lawn','yard']],[/landscap|clear|grad/i,['dig','yard']]];
+const pic=(k,w=1600,h)=>'https://images.unsplash.com/photo-'+PH[k]+'?auto=format&fit=crop&q=72&w='+w+(h?'&h='+h:'');
+const look=()=>LOOK[d.look]?d.look:['green','stone','sky'][d.theme]||'stone';
+const FONTS={stone:'Barlow+Condensed:wght@700&family=Barlow:wght@400;500;600',green:'Bricolage+Grotesque:opsz,wght@12..96,400..700',handy:'Archivo:wdth,wght@100..125,400..800',sky:'Outfit:wght@400..600',coast:'Young+Serif&family=Figtree:wght@400..600'};
 function services(){return d.services.split(/[|,\n]/).map(x=>x.trim()).filter(Boolean)}
-function show(page='home',choice=0){
- $('msg').textContent='';scrollTo(0,0);
- $('bar').innerHTML=(auth?'QUEENEE / Owner area':'QUEENEE / Private preview')+' '+(auth?btn('Sign out','out'):registered?btn('Owner login','login'):btn('Start my build · $750 deposit','join'));
- $('top').innerHTML='<span>'+esc(d.business)+'</span><nav>'+btn('Home','home')+btn('Services','services')+btn('Estimate','estimate')+btn('Contact','contact')+'</nav>';
- $('foot').innerHTML='HSW365 Media · QUEENEE '+(auth?btn('My order','order'):btn('Owner login','login'))+'<a href="mailto:hsw365media@gmail.com">Help</a>';
- const tel='tel:'+d.phone.replace(/\D/g,''), info='<a href="'+tel+'">'+esc(d.phone)+'</a> &nbsp; <a href="mailto:'+esc(d.email)+'">'+esc(d.email)+'</a>';
+function shots(){const used=new Set(),all=Object.keys(PH);return services().map(s=>{const r=RULES.find(x=>x[0].test(s)),k=[...(r?r[1]:[]),...LOOK[look()][1],...all].find(x=>!used.has(x));used.add(k);return k})}
+const btn=(label,go,c='go')=>'<button type="button" class="'+c+'" data-go="'+go+'">'+esc(label)+'</button>';
+const field=(label,k,v='',attrs='')=>'<label class="in">'+label+'<input required maxlength="160" name="'+k+'" value="'+esc(v)+'" '+attrs+'></label>';
+const mark='<img src="hsw365media-mark.webp" alt="HSW365 Media" width="537" height="464">';
+function chrome(){
+ $('bar').innerHTML='<div class="wrap">'+mark+'<span>'+(auth?'Owner area for '+esc(d.business):'Website preview made for '+esc(d.business))+'</span>'+(auth?btn('Sign out','out',''):registered?btn('Owner login','login',''):btn('Start my build','join',''))+'</div>';
+ $('foot').innerHTML='<div class="wrap">'+mark+'<span>Website by QUEENEE from HSW365 Media. Stand-in photos from Unsplash.</span>'+(auth?btn('My order','order','plain'):btn('Owner login','login','plain'))+'<a href="mailto:hsw365media@gmail.com">Get help</a></div>'
+}
+function home(){
+ const tel='tel:'+d.phone.replace(/\D/g,''),L=LOOK[look()],s=services(),ph=shots(),call='<a class="tel" href="'+tel+'">'+esc(d.phone)+'</a>';
+ job=Math.min(job,s.length-1);
+ return '<section class="hero"><img src="'+pic(d.hero&&PH[d.hero]?d.hero:L[0],2000)+'" alt="" fetchpriority="high"><div class="wrap top" style="width:100%"><span class="name">'+esc(d.business)+'</span><nav aria-label="Main"><a href="#" data-to="jobs">Services</a><a href="#" data-to="steps">How it works</a><a href="#" data-to="est">Free estimate</a></nav>'+call+'</div>'+
+ '<div class="wrap pitch" style="width:100%"><div><h1>'+esc(d.headline)+'</h1><p>'+esc(d.sub)+'</p></div><div class="acts"><a class="go" href="#" data-to="est">Get a free estimate</a></div></div></section>'+
+ '<section class="jobs" id="jobs"><div class="pick"><h2>What do you need done?</h2>'+s.map((x,i)=>'<button type="button" class="job" data-job="'+i+'" aria-pressed="'+(i===job)+'">'+esc(x)+'</button>').join('')+'<a class="go" href="#" data-to="est" id="ask"></a></div><div class="shots">'+ph.map((k,i)=>'<img src="'+pic(k,1400,1400)+'" alt="Example photo for '+esc(s[i])+'" class="'+(i===job?'on':'')+'"'+(i?' loading="lazy"':'')+'>').join('')+'</div></section>'+
+ '<section class="steps wrap" id="steps"><h2>From first call to finished job</h2><ol><li><h3>Tell us about it</h3><p>Call, or send the form with your town and what you want done.</p></li><li><h3>Get your price</h3><p>We look at the job with you and put the price in writing.</p></li><li><h3>Walk it with us</h3><p>When the work is finished, we go over it together before we pack up.</p></li></ol></section>'+
+ '<section><div class="photos">'+L[1].map(k=>'<img src="'+pic(k,1600)+'" alt="" loading="lazy">').join('')+'</div><div class="wrap note"><p>The photos and wording here are stand-ins. Your finished jobs and your own words go in their place.</p></div></section>'+
+ '<section class="est wrap" id="est"><div class="side"><h2>Get a free estimate</h2><p>In this preview the form is for trying out only. Nothing is sent. On your live site, each request comes straight to you.</p></div><form id="estimate"><fieldset><legend>What is the job?</legend><div class="chips">'+s.map((x,i)=>'<label><input type="radio" name="job" value="'+esc(x)+'"'+(i===job?' checked':'')+'><span>'+esc(x)+'</span></label>').join('')+'</div></fieldset><div class="two">'+field('Your name','name')+field('Phone','phone','','type="tel"')+'</div>'+field('Town','town')+'<label class="in">What do you want done?<textarea name="details" required maxlength="600"></textarea></label><button class="go">Try the request</button><div id="summary" role="status"></div></form></section>'+
+ '<section class="call"><div class="wrap"><h2>Call us</h2><a class="big" href="'+tel+'">'+esc(d.phone)+'</a><div class="row"><span>'+esc(d.area)+'</span><a href="mailto:'+esc(d.email)+'">'+esc(d.email)+'</a></div></div></section>'
+}
+function pickJob(i){job=i;document.querySelectorAll('.job').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));document.querySelectorAll('.shots img').forEach((m,k)=>m.classList.toggle('on',k===i));const r=document.querySelectorAll('#estimate [name=job]')[i];if(r)r.checked=true;label()}
+function label(){const a=$('ask');if(a)a.textContent='Get a price for this job'}
+function show(page='home'){
+ $('msg').textContent='';scrollTo(0,0);chrome();
  let html='';
- if(page==='home')html='<section class=hero><div><small>'+esc(d.area)+'</small><h1>'+esc(d.headline)+'</h1><p>'+esc(d.sub)+'</p>'+btn('Get a free estimate →','estimate')+' &nbsp; <a href="'+tel+'">Call us</a></div>'+art()+'</section>';
- if(page==='services'||page==='home')html+='<section><small>Our services</small><h2>What are you planning?</h2><div class=grid>'+services().map((s,i)=>'<button class=card data-choice="'+i+'"><span class=number>0'+(i+1)+' / ESTIMATE ↗</span>'+esc(s)+'</button>').join('')+'</div></section>';
- if(page==='contact')html='<section><h2>Contact us</h2><p>'+esc(d.area)+'</p>'+info+'<p>'+btn('Request an estimate','estimate')+'</p></section>';
- if(page==='estimate')html='<section><h2>Request a free estimate</h2><p>Preview only. Use sample details. Nothing is sent.</p><form id=estimate><label>Project<select name=job>'+services().map((s,i)=>'<option '+(i===choice?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'+field('Town','town')+field('Name','name')+field('Phone','phone','','type=tel')+'<label>Project details<textarea name=details required maxlength=600></textarea></label><button>Preview request</button></form><p id=summary></p></section>';
+ if(page==='home')html=home();
  if(page==='join'||page==='login'){
  const join=page==='join';
- html='<section><small>QUEENEE by HSW365 Media</small><h2>'+(join?'Start your website rebuild':'Owner login')+'</h2><p>'+(join?'$1,500 total · $750 deposit · $750 remaining. Pay by Cash App or Zelle after signup. We confirm payment before building. You approve the site before launch.':'Use your original invitation link, business email and PIN.')+'</p><form id="'+page+'">'+(join?field('Owner name','owner')+field('Business name','business',d.business)+field('Business mailing address (private)','address',d.address)+field('Phone','phone',d.phone,'type=tel pattern="(?=(?:[^0-9]*[0-9]){10,15}[^0-9]*$).*"')+field('Public service area','area',d.area)+field('Services, separated by commas','services',d.services.replaceAll('|',', '))+field('Homepage headline','headline',d.headline):'')+field('Business email','email',demo.email,'type=email readonly')+field(join?'Create an 8–12 digit PIN':'PIN','pin','','type=password inputmode=numeric pattern="[0-9]{8,12}" autocomplete="'+(join?'new':'current')+'-password"')+(join?'<label><input type=checkbox name=terms value=yes required> I represent this business and accept the $1,500 price and $750 deposit.</label><p>Keep this private link for owner access. Never email your PIN.</p>':'')+'<button>'+(join?'Create order and view payment options':'Sign in')+'</button></form></section>'
+ html='<section class="sheet wrap"><h2>'+(join?'Start your website':'Owner login')+'</h2>'+(join?'<div class="price"><div><b>$1,500</b>total</div><div><b>$750</b>deposit to start</div><div><b>$750</b>when you approve it</div></div>':'')+'<p>'+(join?'Pay by Cash App or Zelle after signup. We confirm payment before building. You approve the site before launch.':'Use your original invitation link, business email and PIN.')+'</p><form id="'+page+'">'+(join?'<div class="two">'+field('Owner name','owner')+field('Business name','business',d.business)+field('Phone','phone',d.phone,'type="tel" pattern="(?=(?:[^0-9]*[0-9]){10,15}[^0-9]*$).*"')+field('Public service area','area',d.area)+'</div>'+field('Business mailing address (private)','address',d.address)+field('Services, separated by commas','services',d.services.replaceAll('|',', '))+field('Homepage headline','headline',d.headline):'')+field('Business email','email',demo.email,'type="email" readonly')+field(join?'Create an 8–12 digit PIN':'PIN','pin','','type="password" inputmode="numeric" pattern="[0-9]{8,12}" autocomplete="'+(join?'new':'current')+'-password"')+(join?'<label class="agree"><input type="checkbox" name="terms" value="yes" required><span>I represent this business and accept the $1,500 price and $750 deposit.</span></label><p>Keep this private link for owner access. Never email your PIN.</p>':'')+'<button class="go">'+(join?'Create order and view payment options':'Sign in')+'</button> &nbsp; '+btn('Back to the preview','home','plain')+'</form></section>'
  }
  if(page==='order'){
  const pay=result.pay;
- html='<section><small>Order '+esc(result.id)+'</small><h2>'+esc(result.status.replaceAll('_',' '))+'</h2>';
- if(pay&&result.status==='new')html+='<p>Send one $750 deposit. Put <b>'+esc(result.id)+'</b> in the payment note. Check the recipient before sending. The balance is $750.</p><p><a class=cta target=_blank rel=noopener href="https://cash.app/'+esc(pay.cash)+'/750">Cash App · '+esc(pay.cash)+'</a></p><p>Or use Zelle in your bank app with <b>'+esc(pay.zelle)+'</b>.</p><p>After sending, select the method you used.</p>'+btn('I paid by Zelle','zelle')+' '+btn('I paid by Cash App','cashapp');
+ html='<section class="sheet wrap"><h2>Order '+esc(result.id)+'</h2><p>Status: <b>'+esc(result.status.replaceAll('_',' '))+'</b></p>';
+ if(pay&&result.status==='new')html+='<p>Send one $750 deposit. Put <b>'+esc(result.id)+'</b> in the payment note. Check the recipient before sending. The balance is $750.</p><p><a class="go" target="_blank" rel="noopener" href="https://cash.app/'+esc(pay.cash)+'/750">Cash App '+esc(pay.cash)+'</a></p><p>Or use Zelle in your bank app with <b>'+esc(pay.zelle)+'</b>.</p><p>After sending, select the method you used.</p><div class="pays">'+btn('I paid by Zelle','zelle')+btn('I paid by Cash App','cashapp')+'</div>';
  if(result.status==='payment_reported')html+='<p>Payment reported. Please wait for confirmation. Do not pay twice.</p>';
- if(result.draft)html+='<p>Your private first draft is ready for review. The estimate form is in preview mode.</p>'+btn('Review my site','home')+' <a href="mailto:hsw365media@gmail.com?subject='+esc(result.id)+'">Send feedback</a>';
- html+='<p>'+btn('Refresh status','refresh')+'</p></section>'
+ if(result.draft)html+='<p>Your private first draft is ready for review. The estimate form is in preview mode.</p><p>'+btn('Review my site','home')+' &nbsp; <a href="mailto:hsw365media@gmail.com?subject='+esc(result.id)+'">Send feedback</a></p>';
+ html+='<p>'+btn('Refresh status','refresh','plain')+'</p></section>'
  }
- $('view').innerHTML=html
+ $('view').innerHTML=html;label()
 }
-function account(x){result=x;registered=true;d=x.draft||demo;show('order')}
+function account(x){result=x;registered=true;d=x.draft?{look:demo.look,hero:demo.hero,...x.draft}:demo;show('order')}
 function fail(e){$('msg').textContent=e.message+' For help email hsw365media@gmail.com.'}
-document.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const go=b.dataset.go;if(b.dataset.choice)return show('estimate',Number(b.dataset.choice));if(!go)return;
+document.onclick=async e=>{
+ const to=e.target.closest('[data-to]');if(to){e.preventDefault();$(to.dataset.to).scrollIntoView();return}
+ const b=e.target.closest('button');if(!b)return;const go=b.dataset.go;
+ if(b.dataset.job)return pickJob(Number(b.dataset.job));if(!go)return;
  if(go==='out'){auth=result=null;d=demo;return show()}
  if(['cashapp','zelle','refresh'].includes(go)){b.disabled=true;try{account(await api(go==='refresh'?'login':'report',{...auth,method:go}))}catch(e){fail(e)}finally{b.disabled=false}return}
  show(go)
-}
+};
 document.onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
- if(f.id==='estimate'){$('summary').textContent='Sample only • '+[v.job,v.town,v.name,v.phone,v.details].join(' / ');return}
- const b=f.querySelector('button');b.disabled=true;try{let x=await api(f.id,v);auth={email:v.email,pin:v.pin};account(x)}catch(e){fail(e)}finally{b.disabled=false}}
+ if(f.id==='estimate'){$('summary').className='done';$('summary').innerHTML='<b>This is what you would receive</b><br>'+[v.job,v.name,v.phone,v.town,v.details].map(esc).join('<br>');return}
+ const b=f.querySelector('button.go');b.disabled=true;try{let x=await api(f.id,v);auth={email:v.email,pin:v.pin};account(x)}catch(e){fail(e);scrollTo(0,0)}finally{b.disabled=false}};
 window.onhashchange=()=>location.reload();
 window.onpagehide=()=>{auth=result=null;if(demo){d=demo;show()}};
-api('demo').then(x=>{demo=d=x.demo;registered=x.registered;document.body.className='t'+d.theme;show()}).catch(e=>{$('view').textContent='Open the private link from your email.';fail(e)})
-</script></html>
+api('demo').then(x=>{demo=d=x.demo;registered=x.registered;const k=look(),l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+FONTS[k]+'&display=swap';document.head.append(l);document.body.className=k;document.title=d.business+' website preview';show()}).catch(e=>{$('view').innerHTML='<p class="load">Open the private link from your email.</p>';fail(e)})
+</script>
+</body>
+</html>
