@@ -47,9 +47,9 @@ Deno.serve(async req => {
   try {
     const orders = await db("queenee_orders?select=id,plan,amount_due,status,comp&id=eq." + encodeURIComponent(id));
     const order = orders[0];
-    if (!order || order.comp || !["website", "bundle"].includes(order.plan)) return response(400, "Order not eligible");
+    if (!order || order.comp || !["website", "bundle", "full"].includes(order.plan)) return response(400, "Order not eligible");
     // Match the stored amount, not customer-supplied data.
-    const expected = order.plan === "bundle" ? 84900 : 75000;
+    const expected = order.plan === "full" ? 175000 : order.plan === "bundle" ? 84900 : 75000;
     if (Number(session.amount_total) !== expected || Number(order.amount_due) * 100 !== expected) return response(400, "Amount mismatch");
     if (order.status === "paid" || order.status === "in_progress" || order.status === "delivered") return response(200, "Already processed");
     if (!["new", "checkout_started", "payment_reported"].includes(order.status)) return response(409, "Unexpected order status");

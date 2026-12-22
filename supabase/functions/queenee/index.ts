@@ -8,7 +8,7 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 // voice: Voice AI Agent, billed monthly. First month is due at sign-up.
 // video: Video Platform (your own video and streaming network), billed monthly.
-const PRICES = { website: 1500, websiteDeposit: 750, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146 };
+const PRICES = { website: 1500, websiteDeposit: 750, full: 3500, fullDeposit: 1750, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146 };
 const VOICE_BUCKET = "queenee-voice";
 const VOICE_MAX_FILES = 8;
 // Payment handles live in the queenee_settings table so they can change without a redeploy.
@@ -220,7 +220,7 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
 
   const clientType = ["artist", "business", "other"].includes(String(body.clientType)) ? String(body.clientType) : "business";
   const siteType = body.siteType === "rebuild" && body.plan !== "voice" && body.plan !== "video" ? "rebuild" : "new";
-  const plan = ["bundle", "voice", "video"].includes(String(body.plan)) ? String(body.plan) : "website";
+  const plan = ["bundle", "full", "voice", "video"].includes(String(body.plan)) ? String(body.plan) : "website";
   const currentUrl = siteType === "rebuild" ? normalizeUrl(String(body.currentUrl || "")) : "";
   if (siteType === "rebuild" && !currentUrl) throw new UserError('Enter your current website address, or choose "I need a new website".');
 
@@ -237,7 +237,7 @@ async function createOrder(body: Record<string, unknown>, req: Request) {
   }
 
   const comp = OWNER_EMAILS.includes(email);
-  const amountDue = comp ? 0 : plan === "voice" ? PRICES.voice : plan === "video" ? PRICES.video : PRICES.websiteDeposit + (plan === "bundle" ? PRICES.addon : 0);
+  const amountDue = comp ? 0 : plan === "voice" ? PRICES.voice : plan === "video" ? PRICES.video : plan === "full" ? PRICES.fullDeposit : PRICES.websiteDeposit + (plan === "bundle" ? PRICES.addon : 0);
   const token = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const row = {
     id: newId(), token, status: comp ? "paid" : "new", client_type: clientType, site_type: siteType, plan,
@@ -259,9 +259,9 @@ async function websiteCardCheckout(body: Record<string, unknown>) {
   const rows = await db(`queenee_orders?select=id,token,plan,status,amount_due,email,comp&id=eq.${encodeURIComponent(id)}`);
   const o = rows[0];
   if (!o || !safeEqual(o.token, token)) throw new UserError("We could not find that order.");
-  if (o.comp || !["website", "bundle"].includes(o.plan)) throw new UserError("This checkout is only for website deposits.");
+  if (o.comp || !["website", "bundle", "full"].includes(o.plan)) throw new UserError("This checkout is only for website deposits.");
   if (!["new", "checkout_started", "payment_reported"].includes(o.status)) throw new UserError("This order is not awaiting a deposit.");
-  const expected = PRICES.websiteDeposit + (o.plan === "bundle" ? PRICES.addon : 0);
+  const expected = o.plan === "full" ? PRICES.fullDeposit : PRICES.websiteDeposit + (o.plan === "bundle" ? PRICES.addon : 0);
   if (o.amount_due !== expected) throw new UserError("Order amount needs review before checkout.");
   const base = Deno.env.get("QUEENEE_PUBLIC_URL") || "https://hsw365.github.io/queenee/";
   const p = new URLSearchParams({
@@ -272,7 +272,7 @@ async function websiteCardCheckout(body: Record<string, unknown>) {
     cancel_url: new URL("?checkout=canceled", base).toString(),
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(expected * 100),
-    "line_items[0][price_data][product_data][name]": o.plan === "bundle" ? "QUEENEE website deposit + CallTwin initial payment" : "QUEENEE website build deposit",
+    "line_items[0][price_data][product_data][name]": o.plan === "full" ? "HSW365 Full Bundle deposit" : o.plan === "bundle" ? "QUEENEE website deposit + CallTwin initial payment" : "QUEENEE website build deposit",
     "line_items[0][quantity]": "1",
     "metadata[order_id]": id,
     "metadata[purpose]": "website_deposit",

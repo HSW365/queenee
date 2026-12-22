@@ -509,7 +509,7 @@ textarea.field{min-height:84px;resize:vertical}
 </div></section>
 
 <section class="sec" id="pricing"><div class="w">
-  <div class="sh"><div class="eyebrow">Packages</div><h2>Pick what you need</h2><p>A website on its own, a website with CallTwin, a voice AI agent built to order, or your own video platform. You see the price when you sign up.</p></div>
+  <div class="sh"><div class="eyebrow">Packages</div><h2>Pick what you need</h2><p>A website on its own, a website with CallTwin, the full bundle with all four systems, a voice AI agent built to order, or your own video platform. You see the price when you sign up.</p></div>
   <div class="plans">
     <article class="card price">
       <h3>Website</h3>
@@ -523,6 +523,13 @@ textarea.field{min-height:84px;resize:vertical}
       <div class="per" style="margin-top:12px">Website plus 24/7 AI receptionist</div>
       <ul><li>Everything in the website</li><li>CallTwin 24/7 AI receptionist</li><li>Trained on your business during the build</li><li>Paid in monthly installments</li></ul>
       <button class="btn btn-g" data-open="bundle">Choose website + CallTwin</button>
+    </article>
+    <article class="card price">
+      <div><span class="tag">ALL FOUR</span></div>
+      <h3 style="margin-top:12px">Full Bundle</h3>
+      <div class="per" style="margin-top:12px">Four systems / one build</div>
+      <ul><li>QUEENEE website on your domain</li><li>CallTwin, so missed calls become leads</li><li>Estimates365 estimates and proposals</li><li>SECURED365 early access: your business is enrolled now, protection starts when the service launches</li></ul>
+      <button class="btn btn-g" data-open="full">Choose full bundle</button>
     </article>
     <article class="card price">
       <div><span class="tag">NEW</span></div>
@@ -596,6 +603,13 @@ textarea.field{min-height:84px;resize:vertical}
           <h3>Website + CallTwin</h3>
           <span class="amt" data-p="today">$849<small> today</small></span><span class="per" data-p="later">then $99/month for 5 months</span>
           <ul><li>Everything in the website</li><li>24/7 AI receptionist for your calls</li><li>Six CallTwin payments, then paid off</li></ul>
+          <span class="btn btn-g go">Select</span>
+        </button>
+        <button class="pk" data-pick="full">
+          <span class="tag">ALL FOUR</span>
+          <h3>Full Bundle</h3>
+          <span class="amt" data-p="full">$3,500</span><span class="per" data-p="fullper">total · $1,750 deposit</span>
+          <ul><li>QUEENEE website</li><li>CallTwin</li><li>Estimates365</li><li>SECURED365 early access, starts at launch</li></ul>
           <span class="btn btn-g go">Select</span>
         </button>
         <button class="pk" data-pick="voice">
@@ -717,6 +731,8 @@ textarea.field{min-height:84px;resize:vertical}
 
   // prices on the page come from config.js
   $$('[data-p="web"]').forEach(e=>e.textContent=fmt(P.website));
+  $$('[data-p="full"]').forEach(e=>e.textContent=fmt(P.full));
+  $$('[data-p="fullper"]').forEach(e=>e.textContent='total · '+fmt(P.fullDeposit)+' deposit');
   $$('[data-p="voice"]').forEach(e=>e.innerHTML=fmt(VP)+'<small>/mo</small>');
   $$('[data-p="video"]').forEach(e=>e.innerHTML=fmt(VDP)+'<small>/mo</small>');
   $$('[data-p="voiceper"]').forEach(e=>e.textContent=VMIN.toLocaleString('en-US')+' minutes a month included');
@@ -734,14 +750,14 @@ textarea.field{min-height:84px;resize:vertical}
     lastFocus=document.activeElement;
     modal.classList.add('on');document.body.classList.add('lock');
     if(order)show(order.done?'#stepDone':'#stepPay');
-    else if(['website','bundle','voice','video'].includes(p))pick(p);
+    else if(['website','bundle','full','voice','video'].includes(p))pick(p);
     else show('#stepOffers');
     setTimeout(()=>{const f=modal.querySelector('.mbox > div:not(.hide) button, .mbox > form:not(.hide) input');(f||$('#mClose')).focus()},50);
   }
   function close(){modal.classList.remove('on');document.body.classList.remove('lock');if(lastFocus)lastFocus.focus()}
   function pick(p){
     plan=p;show('#stepForm');
-    if(p==='bundle'&&form.clientType.value==='artist'){form.clientType.value='business';labels()}
+    if((p==='bundle'||p==='full')&&form.clientType.value==='artist'){form.clientType.value='business';labels()}
     const V=p==='voice', VD=p==='video';
     $('#siteWrap').classList.toggle('hide',V||VD);if(V||VD){form.siteType.value='new';$('#urlWrap').classList.add('hide')}
     $('#whoStep').textContent=V?'Who is the agent for?':VD?'Who is the platform for?':'Who is the site for?';
@@ -750,6 +766,13 @@ textarea.field{min-height:84px;resize:vertical}
     $('#due').textContent=fmt(VD?VDP:V?VP:p==='bundle'?today:P.websiteDeposit);
     $('#later').textContent=VD?'Then '+fmt(VDP)+' a month. Cancel anytime.':V?'Then '+fmt(VP)+' a month. Cancel anytime.':p==='bundle'?'Then '+fmt(P.addon)+'/month for '+P.addonMonths+' months, plus the '+fmt(P.website-P.websiteDeposit)+' website balance before delivery.':'Remaining '+fmt(P.website-P.websiteDeposit)+' due before delivery.';
     $('#termsText').textContent=VD?'I understand the Video Platform is '+fmt(VDP)+' a month, the first month is due today, and I can cancel the monthly anytime.':V?'I understand the Voice AI Agent is '+fmt(VP)+' a month with '+VMIN.toLocaleString('en-US')+' minutes included, the first month is due today, and I can cancel the monthly anytime.':'I understand the website is a one-time '+fmt(P.website)+' build, with '+fmt(P.websiteDeposit)+' due today and '+fmt(P.website-P.websiteDeposit)+' due before delivery'+(p==='bundle'?' and CallTwin is '+fmt(P.addon)+' today plus '+fmt(P.addon)+' a month for '+P.addonMonths+' months.':'.');
+    if(p==='full'){
+      const bal=fmt(P.full-P.fullDeposit);
+      $('#chosenName').textContent='Full Bundle: '+fmt(P.full)+' total, '+fmt(P.fullDeposit)+' deposit';
+      $('#due').textContent=fmt(P.fullDeposit);
+      $('#later').textContent='Remaining '+bal+' due before delivery.';
+      $('#termsText').textContent='I understand the Full Bundle (QUEENEE website, CallTwin, Estimates365 and SECURED365 early access) is '+fmt(P.full)+', with '+fmt(P.fullDeposit)+' due today and '+bal+' due before delivery, and that SECURED365 protection starts when that service launches.';
+    }
     if(OWNER){
       $('#chosenName').textContent+=' · VIP · Owner';
       $('#due').textContent='Free';
@@ -777,7 +800,7 @@ textarea.field{min-height:84px;resize:vertical}
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on'))close()});
   form.addEventListener('change',()=>{$('#urlWrap').classList.toggle('hide',form.siteType.value!=='rebuild');labels();$('#err').style.display='none'});
   if(location.hash==='#signup')open();
-  {const b=new URLSearchParams(location.search).get('buy');if(['voice','website','bundle','video'].includes(b))open(b)}
+  {const b=new URLSearchParams(location.search).get('buy');if(['voice','website','bundle','full','video'].includes(b))open(b)}
 
   async function api(body){
     const ac=new AbortController();const t=setTimeout(()=>ac.abort(),30000);
@@ -825,7 +848,7 @@ textarea.field{min-height:84px;resize:vertical}
       ?'Secure Stripe checkout for your first '+fmt(VP)+' month. Your order number is attached automatically.'
       :o.plan==='bundle'
       ?'Secure Stripe checkout for '+fmt(o.amount)+': your '+fmt(P.websiteDeposit)+' website deposit and first '+fmt(P.addon)+' CallTwin payment.'
-      :'Secure Stripe checkout for your '+fmt(o.amount)+' website deposit.';
+      :'Secure Stripe checkout for your '+fmt(o.amount)+(o.plan==='full'?' Full Bundle deposit.':' website deposit.');
     if(o.plan==='voice')mountRec('#payRecSlot');
     show('#stepPay');
   }
@@ -851,7 +874,7 @@ textarea.field{min-height:84px;resize:vertical}
   $('#cardGo').addEventListener('click',async()=>{
     const b=$('#cardGo');b.disabled=true;b.textContent='Opening secure checkout...';
     try{
-      if(order.plan==='website'||order.plan==='bundle'){
+      if(['website','bundle','full'].includes(order.plan)){
         const result=await api({action:'card_checkout',id:order.id,token:order.token});
         try{sessionStorage.setItem('queenee_order',JSON.stringify(order))}catch(x){}
         location.href=result.url;
