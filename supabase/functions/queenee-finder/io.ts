@@ -9,13 +9,21 @@ export async function db(path: string, method = "GET", body?: unknown, prefer = 
   if (!r.ok) throw new Error(`db ${r.status}: ${t.slice(0, 200)}`);
   return t ? JSON.parse(t) : null;
 }
+let model = "";
+async function pickModel() {
+  if (model) return model;
+  const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: "Bearer " + GROQ }, signal: AbortSignal.timeout(8000) });
+  const ids: string[] = ((await r.json()).data || []).map((m: Any) => m.id);
+  return model = ["llama-3.3-70b", "gpt-oss-120b", "llama-4", "qwen", "gpt-oss", "llama"].map((k) => ids.find((i) => i.includes(k) && !/guard|whisper/i.test(i))).find(Boolean) || "";
+}
 export async function ai(system: string, user: string): Promise<Any> {
-  if (!GROQ) return null;
+  if (!GROQ) { console.error("ai: no key"); return null; }
   try {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { Authorization: "Bearer " + GROQ, "Content-Type": "application/json" }, signal: AbortSignal.timeout(25000),
-      body: JSON.stringify({ model: "llama-3.3-70b-versatile", temperature: 0.2, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: user }] }) });
+      body: JSON.stringify({ model: await pickModel(), temperature: 0.2, response_format: { type: "json_object" }, messages: [{ role: "system", content: system }, { role: "user", content: user }] }) });
+    if (!r.ok) { console.error("ai", r.status, (await r.text()).slice(0, 200)); return null; }
     return JSON.parse((await r.json()).choices[0].message.content);
-  } catch { return null; }
+  } catch (e) { console.error("ai", (e as Error).message); return null; }
 }
 
 export async function owner(req: Request) {

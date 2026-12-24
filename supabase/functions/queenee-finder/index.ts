@@ -149,15 +149,17 @@ async function prepare() {
 
 /* ---------- owner page ---------- */
 async function overview() {
-  const [p, rows, logs, orders, contracts, sentRows] = await Promise.all([pilot(),
+  const [p, rows, logs, orders, contracts, sentRows, sites] = await Promise.all([pilot(),
     db("qn_prospects?select=id,email,business,trade,city,state,website,phone,status,score,findings,why,invite,subject,body,followup,sends,last_sent_at,reply_text,reply_draft,replied_at,note,created_at&order=updated_at.desc&limit=1000"),
     db("qn_finder_log?select=kind,email,detail,created_at&kind=neq.seen&order=id.desc&limit=30"),
     db("queenee_orders?select=id,status&limit=1000"), db("qn_contracts?select=invite,order_id&order_id=not.is.null&limit=1000"),
-    db(`qn_finder_log?select=created_at&kind=in.(claimed,followup)&created_at=gte.${enc(new Date(Date.now() - 86400_000).toISOString())}&limit=500`)]);
+    db(`qn_finder_log?select=created_at&kind=in.(claimed,followup)&created_at=gte.${enc(new Date(Date.now() - 86400_000).toISOString())}&limit=500`),
+    db("qn_sites?select=slug,order_id,approved_at,created_at,business:data->>business,phone:data->>phone,email:data->>email,private&order=created_at.desc&limit=300")]);
+  const ord = Object.fromEntries((await db("queenee_orders?select=id,name,status,plan,amount_due,pay_method&id=like.Q-*&limit=1000")).map((o: Any) => [o.id, o]));
   const day = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/New_York" }), today = sentRows.filter((r: Any) => day(new Date(r.created_at)) === day(new Date())).length;
   const st = Object.fromEntries(orders.map((o: Any) => [o.id, o.status])), by = Object.fromEntries(contracts.map((k: Any) => [k.invite, st[k.order_id] || "new"]));
   const { cron_key: _k, area_idx, ...pub } = p;
-  return { autopilot: { ...pub, sent_today: today, next_area: c.STATES[area_idx % c.STATES.length] }, prospects: rows.map((r: Any) => ({ ...r, order: by[r.invite] || null })), log: logs };
+  return { autopilot: { ...pub, sent_today: today, next_area: c.STATES[area_idx % c.STATES.length] }, prospects: rows.map((r: Any) => ({ ...r, order: by[r.invite] || null })), log: logs, sites: sites.map((x: Any) => ({ ...x, order: ord[x.order_id] })) };
 }
 const JOBS: Record<string, () => Promise<unknown>> = { find, prepare };
 
@@ -177,6 +179,15 @@ Deno.serve(async (req) => {
       if (typeof b.enabled === "boolean") { f.enabled = b.enabled; f.paused_reason = null; await log(b.enabled ? "autopilot on" : "autopilot off", null); }
       if (Number.isInteger(b.daily_cap) && b.daily_cap >= 1 && b.daily_cap <= 40) f.daily_cap = b.daily_cap;
       if (Object.keys(f).length) await setPilot(f);
+      return json(await overview());
+    }
+    if (b.action === "site") {
+      // Owner confirms money by hand: the deposit first, then the balance, which puts the website live.
+      const step = ({ paid: ["new", "checkout_started", "payment_reported"], delivered: ["paid", "in_progress"] } as Any)[b.status];
+      const x = step && /^[a-z0-9-]{3,70}$/.test(b.slug) ? (await db(`qn_sites?select=order_id&slug=eq.${b.slug}`))[0] : null;
+      if (!x) return json({ error: "Unknown website" }, 400);
+      const done = await db(`queenee_orders?id=eq.${enc(x.order_id)}&status=in.(${step.join(",")})`, "PATCH", { status: b.status, updated_at: now() });
+      if (!done.length) return json({ error: "That order already moved. Refresh to see it." }, 409);
       return json(await overview());
     }
     if (b.action === "run" && JOBS[b.job]) return json(await JOBS[b.job]());

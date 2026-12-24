@@ -50,6 +50,7 @@ h2{font:800 30px/1 var(--disp);margin:0}
 .acts a{color:var(--acc);text-decoration:underline;text-underline-offset:4px;padding:10px 4px}
 .row .in,.row .acts{border:0;background:none;padding-inline:0;box-shadow:none}
 @media(min-width:521px){.head{padding-right:150px}}
+.sold{border-top:2px solid var(--acc);margin:0 0 40px}.sold h2{margin:20px 0 6px}.sold>div{display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}.sold p{color:var(--text2);margin:0}.sold a{color:var(--acc);text-decoration:underline;text-underline-offset:4px}@media(max-width:600px){.sold>div{grid-template-columns:1fr}}
 .note{color:var(--mut);padding:34px 0}
 #msg{min-height:26px;color:#ffb4b4;margin:12px 0}
 #msg.good{color:var(--ok)}
@@ -67,6 +68,7 @@ h2{font:800 30px/1 var(--disp);margin:0}
     <div class="pilot" id="pilot"></div>
     <p id="msg" role="status"></p>
     <ul class="funnel" id="funnel" aria-label="From found to signed up"></ul>
+    <section id="sold"></section>
     <div class="tabs" id="tabs" role="tablist"></div>
     <div id="list"></div>
   </section>
@@ -88,6 +90,8 @@ function draw(){
  $('pilot').innerHTML='<div><h2>Autopilot is '+(a.enabled?'on':'off')+'</h2><p>'+(a.paused_reason?esc(a.paused_reason)+'. ':'')+(a.enabled?'QUEENEE sends the ready emails, follows up once after two days and answers a clear yes. Questions wait for you.':'QUEENEE keeps finding customers and writing emails. Nothing goes out unless you approve it.')+'</p></div><button class="b '+(a.enabled?'':'go')+'" data-a="pilot">'+(a.enabled?'Turn autopilot off':'Turn autopilot on')+'</button><div class="set"><label>Up to<input type="number" id="cap" min="1" max="40" value="'+a.daily_cap+'">emails a day</label><span>'+a.sent_today+' sent today</span><span>Mail runs every day at 9:40 AM, 1:40 PM and 5:40 PM Eastern</span></div>';
  const c=f=>P.filter(f).length,F=[['Found',P.length],['Need a site',c(p=>p.invite)],['Emailed',c(p=>p.sends>0)],['Replied',c(p=>p.replied_at)],['Signed up',c(p=>p.order)]],m=Math.max(1,F[0][1]);
  $('funnel').innerHTML=F.map(([k,v])=>'<li><span>'+k+'</span><div><i style="width:'+(v/m*80)+'%"></i><b>'+v+'</b></div></li>').join('');
+ const S=D.sites||[],SS={new:'Built. Waiting for the deposit',checkout_started:'Built. Waiting for the deposit',payment_reported:'Says they paid. Check your account',paid:'Deposit in',in_progress:'Deposit in',delivered:'Live',canceled:'Canceled'};
+ $('sold').innerHTML=S.length?'<div class="sold"><h2>Websites sold</h2>'+S.map(x=>{const o=x.order||{},full=o.plan==='full',due='$'+(full?'1,750':'750'),st=o.status,add=(x.private&&x.private.addons)||[];return '<div data-site="'+esc(x.slug)+'"><div><b>'+esc(x.business)+'</b><p>'+esc([o.name,x.phone,x.email].filter(Boolean).join(', '))+'</p><p>'+esc((full?'Full Bundle, $3,500. ':'Website, $1,500. ')+(SS[st]||st)+(st==='payment_reported'&&o.pay_method?' ('+o.pay_method+', order '+o.id+')':'')+(['paid','in_progress'].includes(st)?(x.approved_at?'. They approved the website. Collect the balance':'. Waiting for them to approve'):'')+'.')+(add.length?' <b>Wants '+esc(add.join(', '))+'.</b>':'')+(x.private&&x.private.domain?' Domain: '+esc(x.private.domain):'')+'</p><p><a href="site.html?s='+esc(x.slug)+'" target="_blank" rel="noopener">See their website</a></p></div>'+(['new','checkout_started','payment_reported'].includes(st)?'<button class="b '+(st==='payment_reported'?'go':'')+'" data-site-go="paid">I got the '+due+' deposit</button>':['paid','in_progress'].includes(st)?'<button class="b go" data-site-go="delivered">Balance paid, go live</button>':'')+'</div>'}).join('')+'</div>':'';
  if(!tab)tab=wait?'answer':'ready';
  $('tabs').innerHTML=TABS.map(([k,l])=>'<button role="tab" aria-selected="'+(k===tab)+'" data-tab="'+k+'">'+l+' '+inTab(k).length+'</button>').join('');
  const L=inTab(tab);if(tab==='ready')L.sort((x,y)=>y.score-x.score);
@@ -104,6 +108,7 @@ function row(p){
 async function load(){D=await api({action:'overview'});$('gate').hidden=true;$('app').hidden=false;draw()}
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;return draw()}
+ const g=e.target.closest('[data-site-go]');if(g){if(!g.dataset.sure){g.dataset.sure=1;g.textContent='Tap again to confirm';return}g.disabled=true;try{D=await api({action:'site',slug:g.closest('[data-site]').dataset.site,status:g.dataset.siteGo});draw();tell('Done. They get an email in the next mail run.',true)}catch(x){tell(x.message);g.disabled=false}return}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,r=b.closest('.row'),id=r&&r.dataset.id,v=f=>r.querySelector('[data-f='+f+']').value;
  b.disabled=true;tell('');
  try{
