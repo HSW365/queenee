@@ -19,11 +19,7 @@ export async function signedUpload(path: string) {
   if (!r.ok) throw new Error("storage " + r.status);
   return { put: `${URL_}/storage/v1${(await r.json()).url}`, url: storageBase + path };
 }
-/** Tells a business owner about a new request, through the same mailbox CallTwin job alerts use. */
-export async function alertOwner(to: string, subject: string, text: string, fromName: string) {
-  try {
-    const s = Object.fromEntries((await db("irun_settings?select=key,value&key=in.(calltwin_relay_url,calltwin_relay_token)")).map((r: Any) => [r.key, r.value]));
-    const r = await fetch(s.calltwin_relay_url.replace(/\/$/, "") + "/send", { method: "POST", headers: { "x-relay-token": s.calltwin_relay_token, "Content-Type": "application/json" }, body: JSON.stringify({ to, subject, text, fromName }), signal: AbortSignal.timeout(100_000) });
-    if (!r.ok) console.error("alert", r.status);
-  } catch (e) { console.error("alert", (e as Error).message); }
+/** Tells a business owner about a new request. It waits in the outbox and goes out from hsw365media@gmail.com, never another mailbox. */
+export async function alertOwner(to_email: string, subject: string, body: string) {
+  await db("qn_outbox", "POST", { to_email, subject, body }, "return=minimal").catch((e) => console.error("alert", (e as Error).message));
 }

@@ -89,9 +89,7 @@ const ACTIONS: Record<string, (b: Any, req: Request) => Promise<unknown>> = {
     if (recent.length > 60 || recent.filter((r: Any) => r.ip_hash === ip_hash).length >= 5) throw new Bad(`Please call ${s.data.phone} instead.`);
     await db("qn_site_leads", "POST", { ...l, ip_hash }, "return=minimal");
     if (["paid", "in_progress", "delivered"].includes((await orderOf(s)).status)) {
-      const job = alertOwner(s.data.email, `New request: ${l.service || "job"}${l.town ? " in " + l.town : ""}`, `${l.name} asked for a call back.\n\nPhone: ${l.phone}${l.email ? "\nEmail: " + l.email : ""}\nTown: ${l.town || "not given"}\nJob: ${l.service || "not given"}\nHow soon: ${l.soon || "not given"}${l.day ? "\nPreferred day: " + l.day : ""}\n\n${l.details}\n\nSee every request: https://hsw365.github.io/queenee/site.html?s=${s.slug}#owner`, `${s.data.business} website`);
-      // deno-lint-ignore no-explicit-any
-      (globalThis as any).EdgeRuntime?.waitUntil(job);
+      await alertOwner(s.data.email, `New request: ${l.service || "job"}${l.town ? " in " + l.town : ""}`, `${l.name} asked for a call back.\n\nPhone: ${l.phone}${l.email ? "\nEmail: " + l.email : ""}\nTown: ${l.town || "not given"}\nJob: ${l.service || "not given"}\nHow soon: ${l.soon || "not given"}${l.day ? "\nPreferred day: " + l.day : ""}\n\n${l.details}\n\nSee every request: https://hsw365.github.io/queenee/site.html?s=${s.slug}#owner\n\nHSW365 Media | hsw365.net`);
     }
     return { ok: true };
   },
