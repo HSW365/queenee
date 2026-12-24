@@ -60,7 +60,7 @@ $f$;
 alter table public.qn_prospects drop constraint if exists qn_prospects_status_check;
 alter table public.qn_prospects add constraint qn_prospects_status_check check (status in ('found','checking','skipped','drafted','approved','sending','sent','followed_up','replied','needs_owner','answer_queued','interested','unsubscribed','bounced','send_error','rejected'));
 alter table public.qn_autopilot drop column if exists last_send, drop column if exists last_replies;
-alter table public.qn_autopilot add column if not exists last_mail timestamptz;
+alter table public.qn_autopilot add column if not exists last_mail timestamptz, add column if not exists map_rid bigint;
 
 -- Hands out the next emails and marks each one as being sent, so nothing can go out twice.
 create or replace function public.qn_mail_next(lim int default 15)

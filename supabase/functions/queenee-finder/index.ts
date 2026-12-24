@@ -56,15 +56,20 @@ async function loadState(p: Any) {
   const state = c.STATES[p.area_idx % c.STATES.length];
   const q = `[out:json][timeout:60];area["ISO3166-2"="US-${state}"]->.a;(nwr["craft"~"^(landscaper|gardener|stonemason|roofer|painter|carpenter|plumber|handyman|builder)$"]["name"](area.a);nwr["office"~"^(construction_company|contractor)$"]["name"](area.a););out tags center 3000;`;
   let els: Any[] | null = null;
-  const rid = await db("rpc/qn_map_request", "POST", { q });
-  for (const t0 = Date.now(); Date.now() - t0 < 80000 && !els;) {
-    await new Promise((r) => setTimeout(r, 3000));
+  // A slow search is kept in map_rid and picked up on the next run.
+  let rid = p.map_rid, failed = false;
+  if (!rid) { rid = await db("rpc/qn_map_request", "POST", { q }); await setPilot({ map_rid: rid }); }
+  for (const t0 = Date.now(); Date.now() - t0 < 70000;) {
     const res = await db("rpc/qn_map_result", "POST", { rid });
-    if (!res) continue;
-    if (res.status !== 200) break;
-    const j = JSON.parse(res.body); if (/timed out|error/i.test(j.remark || "")) break;
-    els = j.elements;
+    if (res) {
+      try { const j = JSON.parse(res.body); if (res.status === 200 && !/timed out|error/i.test(j.remark || "")) els = j.elements; } catch { /* not a map answer */ }
+      failed = !els; break;
+    }
+    if (p.map_rid) { failed = true; break; } // asked an hour ago and the answer is gone
+    await new Promise((r) => setTimeout(r, 3000));
   }
+  if (els || failed) await setPilot({ map_rid: null });
+  if (!els && !failed) return { waiting: "map search still running" };
   if (!els) { await log("error", null, "Map service busy, will retry"); return { error: "map busy" }; }
   const rows: Any[] = [];
   for (const el of els) {
