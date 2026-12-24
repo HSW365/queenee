@@ -1,0 +1,13 @@
+import test from 'node:test'; import a from 'node:assert/strict';
+import * as c from '../supabase/functions/queenee-finder/core.ts';
+const fill='We install fences and railing across the county for homes of every size. '.repeat(6);
+const good=`<html><meta name="viewport" content="w"><body>${fill}<a href="tel:8565550100">(856) 555-0100</a><a href="/contact">Contact</a><form></form> © 2026</body></html>`;
+test('good site is not a prospect',()=>{const r=c.audit({html:good,url:'https://x.com/'},2026);a.equal(r.score,0)});
+test('old site is, strongest finding first',()=>{const r=c.audit({html:`<body>${fill} Call 856-555-0100 Copyright 2015</body>`,url:'http://x.com/',httpsFailed:true},2026);a.equal(r.findings[0].id,'phone');a.ok(r.score>=c.FIT);a.ok(r.findings.some(f=>f.text.includes('2015')))});
+test('script-built page: no guesses about forms or phone',()=>{const r=c.audit({html:'<meta name="viewport"><div id=root></div>',url:'https://x.com'},2026);a.equal(r.findings.length,0)});
+test('copyright range uses the last year',()=>{a.equal(c.audit({html:good.replace('© 2026','© 2009-2026'),url:'https://x.com'},2026).findings.length,0)});
+test('parked page is left alone',()=>a.equal(c.audit({html:'This domain is for sale',url:'https://x.com'},2026).ok,false));
+test('services must be on the page',()=>a.deepEqual(c.verified(['Fence installation','Roofing','railing'],'we do fence installs and railings, installation too'),['Fence installation','Railing']));
+test('email choice',()=>{a.equal(c.emailsIn('dev@agency.com info@x.com','x.com'),'info@x.com');a.equal(c.emailsIn('designer@agency.com','x.com'),null);a.equal(c.emailsIn('<a href="mailto:joe@gmail.com">','x.com'),'joe@gmail.com')});
+test('email has demo link, address, opt-out, no undefined',()=>{for(const t of Object.keys(c.TRADES)){const p={business:'Acme',trade:t,city:'Vineland',state:'NJ',website:'',email:'a@b.com',phone:'(856) 555-0100'};const d=c.demoFor(p,c.TRADES[t].services),m=c.emailFor(p,[],[],d.headline,'https://L');for(const s of [m.body,m.followup]){a.match(s,/https:\/\/L/);a.match(s,/377 Valley Rd/);a.match(s,/reply "stop/);a.doesNotMatch(s,/undefined|217 Pocono/)}}});
+test('never list',()=>{for(const x of ['a@ark-hvac.com','book@hoodstar365.com','x@nj.gov'])a.match(x,c.NEVER)});

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>QUEENEE Customer Finder</title>
+<meta name="description" content="QUEENEE owner page: customers found, emails waiting and replies.">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="stylesheet" href="site/hsw.css">
+<style>
+body{font-size:16px;padding-bottom:110px}
+.w{width:min(1120px,100% - 36px);margin-inline:auto}
+.head{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.head img{height:46px;width:auto}
+.head a{margin-left:auto;color:var(--text2);text-decoration:underline;text-underline-offset:4px;padding:10px 0}
+h1{font:800 clamp(44px,9vw,84px)/.92 var(--disp);letter-spacing:-.01em;margin:34px 0 0}
+h2{font:800 30px/1 var(--disp);margin:0}
+.say{font-size:18px;color:var(--text2);max-width:56ch;margin:12px 0 26px}
+.b{min-height:46px;padding:10px 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);color:var(--text);font-weight:600;cursor:pointer}
+.b:hover{border-color:var(--text2)}.b:disabled{opacity:.5;cursor:default}
+.b.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.pilot{display:grid;grid-template-columns:1fr auto;gap:18px 28px;align-items:center;background:var(--card);border-radius:12px;padding:22px}
+.pilot p{color:var(--text2);margin-top:8px;max-width:62ch}
+.pilot .set{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;border-top:1px solid var(--line);padding-top:16px;color:var(--text2);font-size:15px}
+.pilot input{width:74px;min-height:42px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;margin:0 6px}
+.funnel{list-style:none;margin:34px 0;display:grid;gap:6px}
+.funnel li{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center}
+.funnel span{color:var(--text2)}
+.funnel div{display:flex;align-items:center;gap:12px}
+.funnel i{display:block;height:30px;border-radius:4px;background:#2b4a55;min-width:4px}
+.funnel li:last-child i{background:var(--acc)}
+.funnel b{font:800 26px/1 var(--disp)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);padding:13px 14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--text);border-color:var(--acc)}
+.row{border-bottom:1px solid var(--line)}
+.row summary{list-style:none;cursor:pointer;padding:18px 0;display:grid;grid-template-columns:1fr auto;gap:4px 16px}
+.row summary::-webkit-details-marker{display:none}
+.row summary b{font-size:18px}
+.row summary em{font-style:normal;color:var(--mut);font-size:14px;text-align:right}
+.row summary span{grid-column:1/-1;color:var(--text2);font-size:15px}
+.in{padding:4px 0 24px;display:grid;gap:14px}
+.in label{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+.in input,.in textarea{width:100%;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:12px 14px;color:var(--text);font-size:16px;line-height:1.55}
+.in textarea{min-height:340px;resize:vertical}.in textarea.short{min-height:190px}
+.in blockquote{background:var(--card);border-radius:8px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.acts a{color:var(--acc);text-decoration:underline;text-underline-offset:4px;padding:10px 4px}
+.note{color:var(--mut);padding:34px 0}
+#msg{min-height:26px;color:#ffb4b4;margin:12px 0}
+#msg.good{color:var(--ok)}
+.gate{padding:40px 0}
+@media(max-width:600px){.pilot{grid-template-columns:1fr}.pilot .b{width:100%}.funnel li{grid-template-columns:92px 1fr}.in .acts .b{flex:1}}
+</style>
+</head>
+<body>
+<header class="w head"><img src="hsw365media-mark.webp" alt="HSW365 Media" width="537" height="464"><strong>QUEENEE</strong><a href="admin.html">Orders</a></header>
+<main class="w">
+  <h1>Customer Finder</h1>
+  <section id="gate" class="gate"><p class="say">Sign in with your owner PIN to see who QUEENEE found.</p><button class="b go" id="in">Owner login</button></section>
+  <section id="app" hidden>
+    <p class="say" id="say"></p>
+    <div class="pilot" id="pilot"></div>
+    <p id="msg" role="status"></p>
+    <ul class="funnel" id="funnel" aria-label="From found to signed up"></ul>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="list"></div>
+  </section>
+</main>
+<script>
+(()=>{
+const API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/queenee-finder',$=i=>document.getElementById(i);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TABS=[['answer','Needs your answer',['needs_owner']],['ready','Ready to send',['drafted','approved']],['out','Sent',['sending','sent','followed_up','send_error']],['yes','Interested',['interested','answer_queued','replied']],['no','Closed',['skipped','rejected','unsubscribed','bounced']]];
+const SAY={approved:'Goes out next',sending:'Sending',sent:'Sent',followed_up:'Followed up',send_error:'Check your Sent mail',interested:'Interested',replied:'You answered',answer_queued:'Answer goes out next',skipped:'Skipped',rejected:'You passed',unsubscribed:'Asked to stop',bounced:'Bad address',drafted:'Ready',needs_owner:'Waiting on you'};
+let D,tab,token=null;
+async function api(b){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-HSW-Owner':token||''},body:JSON.stringify(b)});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(d.error||'Could not reach QUEENEE. Try again.'),{status:r.status});return d}
+const tell=(t,good)=>{$('msg').textContent=t||'';$('msg').className=good?'good':''};
+const inTab=k=>{const s=TABS.find(t=>t[0]===k)[2];return D.prospects.filter(p=>s.includes(p.status))};
+const n=(c,one,many)=>c+' '+(c===1?one:many);
+function draw(){
+ const a=D.autopilot,P=D.prospects,wait=inTab('answer').length,ready=inTab('ready').length;
+ $('say').textContent=(wait?n(wait,'reply needs','replies need')+' your answer. ':'')+n(ready,'email is','emails are')+' ready to send. Next state: '+a.next_area+'.';
+ $('pilot').innerHTML='<div><h2>Autopilot is '+(a.enabled?'on':'off')+'</h2><p>'+(a.paused_reason?esc(a.paused_reason)+'. ':'')+(a.enabled?'QUEENEE sends the ready emails, follows up once after two days and answers a clear yes. Questions wait for you.':'QUEENEE keeps finding customers and writing emails. Nothing goes out unless you approve it.')+'</p></div><button class="b '+(a.enabled?'':'go')+'" data-a="pilot">'+(a.enabled?'Turn autopilot off':'Turn autopilot on')+'</button><div class="set"><label>Up to<input type="number" id="cap" min="1" max="40" value="'+a.daily_cap+'">emails a day</label><span>'+a.sent_today+' sent today</span><span>Mail runs weekdays at 9:40 AM and 3:10 PM Eastern</span></div>';
+ const c=f=>P.filter(f).length,F=[['Found',P.length],['Need a site',c(p=>p.invite)],['Emailed',c(p=>p.sends>0)],['Replied',c(p=>p.replied_at)],['Signed up',c(p=>p.order)]],m=Math.max(1,F[0][1]);
+ $('funnel').innerHTML=F.map(([k,v])=>'<li><span>'+k+'</span><div><i style="width:'+(v/m*80)+'%"></i><b>'+v+'</b></div></li>').join('');
+ if(!tab)tab=wait?'answer':'ready';
+ $('tabs').innerHTML=TABS.map(([k,l])=>'<button role="tab" aria-selected="'+(k===tab)+'" data-tab="'+k+'">'+l+' '+inTab(k).length+'</button>').join('');
+ const L=inTab(tab);if(tab==='ready')L.sort((x,y)=>y.score-x.score);
+ $('list').innerHTML=L.length?L.map(row).join(''):'<p class="note">'+({answer:'No questions waiting.',ready:'Nothing waiting. New customers are checked every 15 minutes.',out:'No emails sent yet.',yes:'No one yet. Replies are read in every mail run.',no:'Nothing here.'})[tab]+'</p>';
+}
+function row(p){
+ const web=/^https?:\/\//i.test(p.website||'')?p.website:p.website?'https://'+p.website:'',edit=['drafted','approved'].includes(p.status),ans=['needs_owner','interested'].includes(p.status)&&p.reply_text;
+ return '<details class="row" data-id="'+esc(p.id)+'"><summary><b>'+esc(p.business)+'</b><em>'+esc(p.order?'Signed up: '+p.order.replace(/_/g,' '):SAY[p.status]||p.status)+'</em><span>'+esc([p.city,p.state].filter(Boolean).join(', '))+(p.why||p.note?'. '+esc(p.note||p.why):'')+'</span></summary><div class="in">'
+ +'<div class="acts">'+(p.invite?'<a href="contractors.html#'+esc(p.invite)+'" target="_blank" rel="noopener">See their demo</a>':'')+(web?'<a href="'+esc(web)+'" target="_blank" rel="noopener noreferrer">Their site now</a>':'')+(p.phone?'<a href="tel:'+esc(p.phone.replace(/\D/g,''))+'">Call '+esc(p.phone)+'</a>':'')+'</div>'
+ +(p.reply_text?'<blockquote>'+esc(p.reply_text)+'</blockquote>':'')
+ +(ans?'<label>Your answer<textarea class="short" data-f="answer">'+esc(p.reply_draft||'')+'</textarea></label><div class="acts"><button class="b go" data-a="answer">Send answer</button></div>':'')
+ +(edit?'<label>Subject<input data-f="subject" value="'+esc(p.subject)+'"></label><label>Email to '+esc(p.email)+'<textarea data-f="body">'+esc(p.body)+'</textarea></label><div class="acts">'+(p.status==='drafted'?'<button class="b go" data-a="approve">Approve</button>':'')+'<button class="b" data-a="edit">Save changes</button><button class="b" data-a="reject">Pass</button></div>':p.sends&&!ans?'<blockquote>'+esc(p.body)+'</blockquote>':'')+'</div></details>'
+}
+async function load(){D=await api({action:'overview'});$('gate').hidden=true;$('app').hidden=false;draw()}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;return draw()}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,r=b.closest('.row'),id=r&&r.dataset.id,v=f=>r.querySelector('[data-f='+f+']').value;
+ b.disabled=true;tell('');
+ try{
+  if(a==='pilot'){const on=!D.autopilot.enabled;D=await api({action:'settings',enabled:on});draw();return tell(on?'Autopilot is on.':'Autopilot is off. Nothing sends without you.',true)}
+  if(a==='edit'||a==='approve')await api({action:'edit',id,subject:v('subject'),body:v('body')});
+  if(a==='approve'){const x=await api({action:'approve',id});if(!x.ok)throw Error('This one already moved. Refresh to see it.')}
+  if(a==='reject')await api({action:'reject',id});
+  if(a==='answer')await api({action:'answer',id,text:v('answer')});
+  await load();tell({edit:'Saved.',approve:'Approved. It goes out in the next mail run.',reject:'Passed.',answer:'Saved. It goes out in the next mail run.'}[a],true)
+ }catch(x){tell(x.message);b.disabled=false}
+});
+document.addEventListener('change',async e=>{if(e.target.id!=='cap')return;const c=Math.min(40,Math.max(1,parseInt(e.target.value)||15));try{D=await api({action:'settings',daily_cap:c});draw();tell('Limit saved.',true)}catch(x){tell(x.message)}});
+$('in').onclick=()=>window.hswOwner&&window.hswOwner.open();
+window.addEventListener('hsw-owner',e=>{token=e.detail&&e.detail.owner?e.detail.token:null;if(token)load().catch(x=>{$('gate').hidden=false;$('gate').querySelector('p').textContent=x.status===401?'Your session ended. Sign in with your PIN again.':x.message});else{D=null;$('app').hidden=true;$('gate').hidden=false}});
+})();
+</script>
+<script src="owner-login.js?v=3" defer></script>
+</body>
+</html>
