@@ -176,3 +176,9 @@ footer.end .link{color:#fff}
 .ups :focus-visible{outline-color:#fff}
 .pbar .btn.g{margin-left:8px}
 @media(max-width:640px){.pbar .btn.g{display:none}}
+.tree{--deep:#15301f;--ink:#17291d;--acc:#c5e063;--on:#17291d;--tint:#f1f6ec;--line:#cddac9;--soft:#4b5f4a;--head:"Bricolage Grotesque";--text:"Bricolage Grotesque";--hw:700;--hs:.82;--ht:-.035em;--r:16px}
+.haul{--deep:#1f2126;--ink:#1d1f24;--acc:#f2b705;--on:#1d1f24;--tint:#f3f4f6;--line:#d5d8de;--soft:#565b65;--head:"Archivo";--text:"Archivo";--hw:800;--hs:.78;--ht:-.03em;--r:0px}
+.wash{--deep:#0a2850;--ink:#0c2340;--acc:#7fd3ff;--on:#0c2340;--tint:#eef4fa;--line:#c9d8e7;--soft:#465d7a;--head:"Outfit";--text:"Outfit";--hw:600;--hs:.86;--ht:-.035em;--r:28px}
+.haul .logo,.haul .tab b,.haul .plate b{font-stretch:116%}
+.tree .tab[aria-selected=true]{box-shadow:inset 6px 0 0 #7fa22a}
+.wash .tab[aria-selected=true]{box-shadow:inset 6px 0 0 #3aa8e0}
