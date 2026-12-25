@@ -166,3 +166,13 @@ footer.end .link{color:#fff}
  .plate .w>div{flex-basis:100%;padding:20px 22px}.ov{padding:0}.box{border-radius:0;min-height:100%}.add>div{grid-template-columns:1fr}.lead{grid-template-columns:1fr}
  .callbar{display:grid;grid-template-columns:1fr 1fr;position:sticky;bottom:0;z-index:25;background:#fff;border-top:1px solid var(--line);padding:8px;gap:8px}.callbar .btn{min-height:50px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* demo sign-up cards */
+.ups{background:var(--deep);color:#fff}.ups h2,.ups h3{color:#fff}.ups .where{opacity:.75;margin:0 0 8px}.ups .lede{opacity:.88;max-width:60ch;margin:10px 0 36px}
+.upg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.up{display:flex;flex-direction:column;gap:8px;padding:26px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r);background:rgba(255,255,255,.05)}
+.up h3{margin:0;font-family:var(--head),sans-serif;font-weight:var(--hw);font-size:calc(32px*var(--hs));letter-spacing:var(--ht)}
+.up strong{font-size:19px}.up p{margin:0;opacity:.85;font-size:16px;flex:1}.up .btn{margin-top:10px;background:var(--acc);color:var(--on)}
+.ups :focus-visible{outline-color:#fff}
+.pbar .btn.g{margin-left:8px}
+@media(max-width:640px){.pbar .btn.g{display:none}}
