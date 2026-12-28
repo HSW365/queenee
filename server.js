@@ -74,6 +74,8 @@ app.get('/api/checkout',(req,res)=>res.redirect(STRIPE_URL));
 app.get('/health',(req,res)=>res.json({ok:true,service:'QUEENEE',version:'3.0.0',payment:'configured',features:['website-analysis','customer-intake','lead-storage','stripe-checkout','admin-api']}));
 app.get('/api/config',(req,res)=>res.json({websitePrice:500,callTwinUrl:'https://github.com/HSW365/calltwin',paymentConfigured:Boolean(STRIPE_URL)}));
 
+require('./business-intelligence').mount(app,{brand:'QUEENEE',token:()=>ADMIN_TOKEN,htmlPath:path.join(__dirname,'business-intelligence.html')});
+
 app.get('/',(req,res)=>res.sendFile(path.join(__dirname,'index.html')));
 app.use(express.static(__dirname));
 app.use((req,res)=>res.sendFile(path.join(__dirname,'index.html')));
