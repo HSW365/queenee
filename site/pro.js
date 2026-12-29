@@ -3,7 +3,7 @@
 const API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/queenee-site',HOME='https://hsw365.github.io/queenee/',MAIL='hsw365media@gmail.com';
 const app=document.getElementById('app'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),$=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const ST=window.QN_SITE||null,invite=/^#[a-f0-9]{48}$/.test(location.hash)?location.hash.slice(1):'';
-let slug=ST?ST.slug:new URLSearchParams(location.search).get('s'),mode='',D=null,live=false,K=null,token=null,dtab='requests';
+let STATIC=false,slug=ST?ST.slug:new URLSearchParams(location.search).get('s'),mode='',D=null,live=false,K=null,token=null,dtab='requests';
 const key=()=>'qn_owner_'+slug,mem={get:()=>{try{return localStorage.getItem(key())}catch{return null}},set:v=>{try{v?localStorage.setItem(key(),v):localStorage.removeItem(key())}catch{}}};
 async function api(a,b={}){let r,x;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,...b}),signal:AbortSignal.timeout(25000)});x=await r.json()}catch{throw Error('No connection. Check your internet and try again.')}if(!r.ok||x.error)throw Error(x.error||'Please try again.');return x}
 const money=n=>'$'+Number(n).toLocaleString('en-US'),tel=p=>'tel:'+String(p).replace(/[^\d+]/g,'');
@@ -38,7 +38,7 @@ const UPS=[['QUEENEE','Your website','$1,500 website, or $3,500 with everything'
  ['Estimates365','Estimates on your letterhead','From $49 a month','Send job photos and notes, get back an itemized estimate and proposal the same day.','https://hsw365.net/products/ai-estimate-software-contractors'],
  ['SECURED365','Cyber protection','Plans from $9.99 a month','Protects your business email, logins and customer information from hackers and scams.','https://hsw365.net/products/secured365-guard-24-7-ai-cyber-protection'],
  ['Google SEO','Show up on Google Maps','$99 a month, free audit first','We set up and fill out your Google Business Profile, cover your whole service area, build a page for each service and help real customers leave reviews, so people nearby find you first.','https://hsw365.net/pages/google-maps-ranking']];
-function ups(d){return '<section class="b ups" id="signup"><div class="w"><p class="where">From HSW365 Media, for '+esc(d.business)+'</p><div class="sh"><h2>Sign up in one tap</h2></div><p class="lede">Pick what you want. Each button takes you straight to the sign-up.</p><div class="upg">'+UPS.map(u=>'<div class="up"><h3>'+u[0]+'</h3><b>'+u[1]+'</b><strong>'+u[2]+'</strong><p>'+u[3]+'</p>'+(u[4]||!d.email?'<a class="btn a" target="_blank" rel="noopener" href="'+(u[4]||'https://hsw365.net/products/queenee-website-build')+'">Sign up for '+u[0]+'</a>':'<button type="button" class="btn a" data-go="join">Start my website</button>')+'</div>').join('')+'</div></div></section>'}
+function ups(d){return '<section class="b ups" id="signup"><div class="w"><p class="where">From HSW365 Media, for '+esc(d.business)+'</p><div class="sh"><h2>Sign up in one tap</h2></div><p class="lede">Pick what you want. Each button takes you straight to the sign-up.</p><div class="upg">'+UPS.map(u=>'<div class="up"><h3>'+u[0]+'</h3><b>'+u[1]+'</b><strong>'+u[2]+'</strong><p>'+u[3]+'</p>'+(u[4]||!(d.email||STATIC)?'<a class="btn a" target="_blank" rel="noopener" href="'+(u[4]||'https://hsw365.net/products/queenee-website-build')+'">Sign up for '+u[0]+'</a>':'<button type="button" class="btn a" data-go="join">Start my website</button>')+'</div>').join('')+'</div></div></section>'}
 function page(d,m){
  const ph=shots(d),names=d.services.map(s=>s.name),low=and(names.map(x=>x.toLowerCase())),draft=m!=='live',est=d.free?'Get a free estimate':'Request an estimate',towns=d.towns.length?d.towns:[d.area];
  const cell=(b,s,c='')=>'<div class="'+c+'"><b>'+b+'</b><span>'+s+'</span></div>',plate=[];
@@ -63,7 +63,7 @@ function page(d,m){
 }
 function bar(){
  if(mode==='live')return '';
- return '<div class="pbar"><div class="w"><img src="'+HOME+'hsw365media-mark.webp" alt="HSW365 Media" width="537" height="464"><span>'+(mode==='demo'?'A website preview made for '+esc(D.business):'Your new website. Only people with this link can see it until it goes live.')+'</span>'+(mode==='demo'&&!D.email?'<a class="btn s" href="#signup">Sign up</a>':'<button type="button" class="btn s" data-go="'+(mode==='demo'?'join':'owner')+'">'+(mode==='demo'?'Start my build':'My dashboard')+'</button>'+(mode==='demo'?'<a class="btn s g" href="#signup">See all sign-ups</a>':''))+'</div></div>'
+ return '<div class="pbar"><div class="w"><img src="'+HOME+'hsw365media-mark.webp" alt="HSW365 Media" width="537" height="464"><span>'+(mode==='demo'?'A website preview made for '+esc(D.business):'Your new website. Only people with this link can see it until it goes live.')+'</span>'+(mode==='demo'&&!D.email&&!STATIC?'<a class="btn s" href="#signup">Sign up</a>':'<button type="button" class="btn s" data-go="'+(mode==='demo'?'join':'owner')+'">'+(mode==='demo'?'Start my build':'My dashboard')+'</button>'+(mode==='demo'?'<a class="btn s g" href="#signup">See all sign-ups</a>':''))+'</div></div>'
 }
 function pane(i){const s=D.services[i],k=shots(D)[i],p=$('#pane');if(!s||!p)return;p.innerHTML='<img src="'+pic(k,1400)+'" alt="'+esc(s.name)+'"><h3>'+esc(s.name)+'</h3><p>'+esc(textFor(s))+'</p><a class="btn" href="#request" data-job="'+i+'">Ask about this job</a>';p.setAttribute('aria-labelledby','t'+i);$$('.tab').forEach((t,n)=>t.setAttribute('aria-selected',n===i))}
 function draw(){
@@ -81,6 +81,7 @@ let back=null;
 function over(html,wide){shut();back=document.activeElement;const o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML='<div class="box'+(wide?' wide':'')+'" role="dialog" aria-modal="true" aria-label="'+(wide?'Owner dashboard':'QUEENEE')+'"><button type="button" class="x" data-go="shut" aria-label="Close">&times;</button>'+html+'</div>';document.body.append(o);document.body.classList.add('lock');const i=$('input:not([type=radio]):not([readonly])',o);if(i&&!wide&&matchMedia('(min-width:700px)').matches)i.focus()}
 function shut(){const o=$('#ov');if(o){o.remove();document.body.classList.remove('lock');if(back&&back.isConnected)back.focus()}}
 function join(){
+ if(STATIC)return order();
  if(!D.email){const t=$('#signup');if(t)t.scrollIntoView({behavior:'smooth'});return}
  over('<h2>Start my website</h2><p class="lede" style="margin-top:14px">Fill this in and your website is built on the spot. You look it over before anything goes public.</p><form class="form" id="join">'+
  '<fieldset class="f full"><legend>Pick your package</legend><div class="plans"><label><input type="radio" name="plan" value="website" checked><span>Website</span><b>$1,500</b><small>$750 to start, $750 before it goes live</small></label><label><input type="radio" name="plan" value="full"><span>Full Bundle</span><b>$3,500</b><small>$1,750 to start, $1,750 before it goes live. Adds CallTwin, Estimates365 and SECURED365 early access (protection starts when that service launches).</small></label></div></fieldset>'+
@@ -89,6 +90,19 @@ function join(){
  '<details class="full more"><summary>Add more now (optional)</summary><div class="form">'+inp('Years in business','years','','inputmode="numeric" maxlength="3"')+inp('License number','license','','maxlength="120"')+inp('Hours','hours','','maxlength="120" placeholder="Mon to Sat, 7 to 5"')+inp('Your web address, if you have one','domain','','maxlength="120"')+'<label class="f full"><span>Towns you serve <em>(separate with commas)</em></span><input name="towns" maxlength="900"></label><label class="f full"><span>About your business</span><textarea name="about" maxlength="1500"></textarea></label></div></details>'+
  inp('Business email','email',D.email,'readonly')+inp('Make a PIN, 8 to 12 digits','pin','','required type="password" inputmode="numeric" pattern="[0-9]{8,12}" autocomplete="new-password"')+
  '<label class="full agree"><input type="checkbox" name="terms" value="yes" required><span>I represent this business and accept the price and deposit of the package I picked.</span></label><div class="full stack"><button class="btn a">Build my website</button><p class="say" role="alert"></p></div></form>')
+}
+/* Demos saved as plain files need no server: the buyer picks a package and pays on Stripe or Cash App. */
+function order(){
+ over('<h2>Start my website</h2><p class="lede" style="margin-top:14px">Pick your package and pay the deposit. We build it with your details, and you approve it before it goes live.</p><form class="form" id="order">'+
+ '<fieldset class="f full"><legend>Pick your package</legend><div class="plans"><label><input type="radio" name="plan" value="website" checked><span>Website</span><b>$1,500</b><small>$750 to start, $750 before it goes live</small></label><label><input type="radio" name="plan" value="full"><span>Full Bundle</span><b>$3,500</b><small>$1,750 to start, $1,750 before it goes live. Adds CallTwin, Estimates365 and SECURED365 early access (protection starts when that service launches).</small></label></div></fieldset>'+
+ inp('Your name','owner','','required minlength="2" maxlength="120" autocomplete="name"')+inp('Business name','business',D.business,'required maxlength="100"')+inp('Business email','email','','required type="email" maxlength="160" autocomplete="email"')+inp('Phone on the website','phone',D.nophone?'':D.phone,'required type="tel" maxlength="30"')+
+ '<label class="f full"><span>Services <em>(separate with commas)</em></span><input name="services" required maxlength="160" value="'+esc(D.services.map(s=>s.name).join(', '))+'"></label>'+
+ '<label class="full agree"><input type="checkbox" name="terms" value="yes" required><span>I represent this business and accept the price and deposit of the package I picked.</span></label><div class="full stack"><button class="btn a">Go to payment</button><p class="say" role="alert"></p></div></form>')
+}
+function payPage(v){
+ const P=PLAN[v.plan]||PLAN.website,id='Q-'+[...crypto.getRandomValues(new Uint8Array(3))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase(),ref=(id+'-'+v.business.replace(/[^A-Za-z0-9]+/g,'-')).slice(0,80).replace(/-+$/,'');
+ const text=['Order: '+id,'Package: '+P.name+', '+money(P.total)+' total, '+money(P.due)+' deposit','Business: '+v.business,'Name: '+v.owner,'Email: '+v.email,'Phone: '+v.phone,'Services: '+v.services,'Preview: '+location.href].join('\n');
+ over('<h2>Order '+esc(id)+'</h2><p class="lede" style="margin-top:14px">'+P.name+', '+money(P.total)+' total. Two quick steps.</p><div class="stack" style="margin-top:28px"><h3>1. Send us your details</h3><a class="btn o" href="mailto:'+MAIL+'?subject='+encodeURIComponent(id+' '+v.business+': start my website')+'&body='+encodeURIComponent(text)+'">Email my order</a><p>Your email opens with everything filled in. Just press send.</p><h3>2. Pay your '+money(P.due)+' deposit</h3><a class="btn a" target="_blank" rel="noopener" href="'+P.link+'?client_reference_id='+encodeURIComponent(ref)+'&prefilled_email='+encodeURIComponent(v.email)+'">Pay '+money(P.due)+' by card</a><p>Or use <a target="_blank" rel="noopener" href="https://cash.app/$hsw365/'+P.due+'"><b>Cash App $hsw365</b></a> with <b>'+esc(id)+'</b> in the note. For Zelle, ask in your email.</p><p>The '+money(P.total-P.due)+' balance is due before your website goes live.</p></div>')
 }
 function pin(){over('<h2>Owner login</h2><p class="lede" style="margin-top:14px">Enter your PIN to open your dashboard.</p><form class="form" id="pin">'+inp('PIN','pin','','required type="password" inputmode="numeric" pattern="[0-9]{8,12}" autocomplete="current-password"').replace('class="f"','class="f full"')+'<div class="full stack"><button class="btn a">Open my dashboard</button><p class="say" role="alert"></p></div></form><p style="margin-top:20px">Forgot it? Email <a href="mailto:'+MAIL+'">'+MAIL+'</a>.</p>')}
 
@@ -158,6 +172,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='lead'){if(mode==='demo'){s.className='say ok';s.textContent='This is where your customer sees a thank-you. On your live site, you get their name, number and job.';return}
    await api('lead',{s:slug,...v});f.reset();s.className='say ok';s.textContent='Thank you. We have your request and will call you back.'}
   if(f.id==='pin'){took(await api('login',{s:slug,pin:v.pin}),true);dashboard()}
+  if(f.id==='order')return payPage(v);
   if(f.id==='join'){b.textContent='Building your website…';const {pin:p,plan,terms,...fields}=v;const x=await api('signup',{invite,pin:p,plan,terms,fields});history.replaceState(null,'','?s='+x.slug);took(x);scrollTo(0,0);dtab='order';dashboard('Your website is built. Pay the deposit here, or close this to look it over. We will email you the link too.')}
   if(f.id==='edit'){const {domain,free,...d}=v;d.free=!!free;d.services=$$('#sv .srow').map(r=>{const name=$('input',r).value.trim(),text=$('textarea',r).value.trim();return{name,text:text===textFor({name})?'':text}}).filter(x=>x.name);await save(d,{domain});dashboard('Saved. Close this to see it.')}
  }catch(x){if(f.id==='edit')said(x.message);else{s.className='say';s.textContent=x.message}if(f.id==='join')b.textContent='Build my website'}finally{b.disabled=false}
@@ -166,7 +181,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 (async()=>{
  try{
   if(ST){D=norm(ST.data);mode='live';draw();api('open',{s:slug}).then(x=>{D=norm(x.data);if(!$('#ov'))draw()}).catch(()=>{});return}
-  if(invite){const x=await api('demo',{invite});if(x.slug)return location.replace('?s='+x.slug);if(x.registered)throw Error('This preview already has an order.');D=norm(x.demo);mode='demo';return draw()}
+  if(invite){const f=await fetch('demos/'+invite+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);if(f){STATIC=true;D=norm(f);if(!D.phone){D.phone='Your phone number';D.nophone=true}mode='demo';return draw()}
+   const x=await api('demo',{invite});if(x.slug)return location.replace('?s='+x.slug);if(x.registered)throw Error('This preview already has an order.');D=norm(x.demo);mode='demo';return draw()}
   if(!slug)throw Error('Open the private link from your email.');
   const x=await api('open',{s:slug});D=norm(x.data);mode=x.live?'live':'built';draw();if(location.hash==='#owner')owner()
  }catch(x){app.innerHTML='<div class="load"><h2>'+esc(x.message)+'</h2><p style="margin:18px auto">Need help? Email <a href="mailto:'+MAIL+'">'+MAIL+'</a>.</p></div>'}

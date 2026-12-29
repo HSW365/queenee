@@ -59,3 +59,6 @@ Orders placed with an owner email (`hsw365media@gmail.com`, `hoodstarent365@gmai
 - Card payments are matched by hand: Stripe checkout carries the order number as the client reference, and the order is marked paid in `admin.html`.
 - CallTwin monthly payments are billed by HSW365; there is no auto-renewing subscription behind the $99/month.
 - New orders do not send an email alert. Check `admin.html`.
+
+## Running without a database
+Contractor demos are plain files in `demos/`. `tools/make-demo.mjs` checks a prospect, writes the demo file and prints the email. Sign-up falls back to an emailed order plus Stripe or Cash App when the order server can't be reached. Email addresses are never written to `demos/`.

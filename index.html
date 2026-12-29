@@ -780,6 +780,7 @@ textarea.field{min-height:84px;resize:vertical}
   {const b=new URLSearchParams(location.search).get('buy');if(['voice','website','bundle','video'].includes(b))open(b)}
 
   async function api(body){
+    if(order&&order.local)return {};
     const ac=new AbortController();const t=setTimeout(()=>ac.abort(),30000);
     try{
       const r=await fetch(C.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});
@@ -787,7 +788,7 @@ textarea.field{min-height:84px;resize:vertical}
       if(!r.ok)throw Error(d.error||'That did not save. Try again.');
       return d;
     }catch(x){
-      if(x.name==='AbortError'||x instanceof TypeError)throw Error('Could not reach QUEENEE. Check your connection and try again, or email '+C.contactEmail+'.');
+      if(x.name==='AbortError'||x instanceof TypeError)throw Object.assign(Error('Could not reach QUEENEE. Check your connection and try again, or email '+C.contactEmail+'.'),{offline:true});
       throw x;
     }finally{clearTimeout(t)}
   }
@@ -808,10 +809,21 @@ textarea.field{min-height:84px;resize:vertical}
       const d=await api(body);
       order={id:d.id,token:d.token,amount:d.amountDue,email:body.email,plan:d.plan,pay:d.payment,comp:d.comp};
       if(d.comp)finish('comp');else payStep();
-    }catch(x){bad(x.message)}
+    }catch(x){if(x.offline&&!OWNER)localOrder(body);else bad(x.message)}
     finally{btn.disabled=false;btn.textContent=OWNER?'Save my free order':'Save and choose how to pay'}
   });
 
+  // The order server is optional: without it, the customer emails the order and pays with the same number.
+  function localOrder(b){
+    const id='Q-'+[...crypto.getRandomValues(new Uint8Array(3))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+    order={id,local:true,amount:b.plan==='video'?VDP:b.plan==='voice'?VP:b.plan==='bundle'?today:P.website,email:b.email,plan:b.plan,pay:C.pay};
+    payStep();
+    let m=$('#mailOrder');if(!m){m=document.createElement('p');m.id='mailOrder';$('#stepPay').prepend(m)}
+    const text=['Order: '+id,'Package: '+b.plan+' ('+fmt(order.amount)+' today)','Site for: '+b.projectName,'Type: '+b.category,'Current website: '+b.currentUrl,'Links or services: '+b.links,'Location: '+b.location,'Goal: '+b.goal,'Name: '+b.name,'Phone: '+b.phone,'Email: '+b.email,'Notes: '+b.notes].join('\n');
+    m.innerHTML='<b>First, send us your details.</b> Your email opens already filled in. Just press send, then pay below.<br><a class="btn btn-p" style="margin-top:12px" id="mailGo">Email my order</a>';
+    [...document.querySelectorAll('#stepPay p')].forEach(e=>{if(e.textContent.startsWith('Your details are saved'))e.textContent='Pay with any method below and put your order number in the payment note.'});
+    $('#mailGo').href='mailto:hsw365media@gmail.com?subject='+encodeURIComponent(id+' '+b.projectName)+'&body='+encodeURIComponent(text);
+  }
   function payStep(){
     const o=order,p=o.pay,amt=fmt(o.amount);
     $('#oid').textContent=o.id;$$('.oidText').forEach(e=>e.textContent=o.id);
