@@ -33,23 +33,40 @@ async function publicUrl(raw: string) {
   return u;
 }
 async function read(raw: string) {
-  let u = await publicUrl(raw);
+  let u = await publicUrl(raw); const t0 = Date.now();
   for (let hop = 0; hop < 5; hop++) {
     const r = await fetch(u, { redirect: "manual", headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });
     const loc = r.headers.get("location");
     if (r.status >= 300 && r.status < 400 && loc) { await r.body?.cancel(); u = await publicUrl(new URL(loc, u).toString()); continue; }
     if (!r.ok || !/html/i.test(r.headers.get("content-type") || "")) { await r.body?.cancel(); throw new Error("HTTP " + r.status); }
-    return { html: (await r.text()).slice(0, 600_000), url: u.toString() };
+    const html = (await r.text()).slice(0, 600_000);
+    return { html, url: u.toString(), ms: Date.now() - t0 };
   }
   throw new Error("too many redirects");
 }
-async function openSite(site: string): Promise<c.Site> {
+async function openSite(site: string): Promise<c.Site & { ms?: number }> {
   const bare = site.replace(/^https?:\/\//i, "");
   try { return await read("https://" + bare); } catch (e) {
     const s = await read("http://" + bare); // throws when the site can't be read at all
     return { ...s, httpsFailed: s.url.startsWith("http:") && !/HTTP \d/.test(String(e)) };
   }
 }
+/** Google's mobile speed test. Runs only with a free PageSpeed key in PSI_KEY; without one the check uses our own timing. */
+async function psi(url: string): Promise<{ score: number | null; lcp: number | null } | null> {
+  const key = Deno.env.get("PSI_KEY");
+  if (!key) return null;
+  try {
+    const r = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?strategy=mobile&category=performance&url=${enc(url)}&key=${enc(key)}`, { signal: AbortSignal.timeout(45000) });
+    if (!r.ok) { await r.body?.cancel(); return null; }
+    const lr = (await r.json()).lighthouseResult || {}, sc = lr.categories?.performance?.score, lcp = lr.audits?.["largest-contentful-paint"]?.numericValue;
+    return { score: typeof sc === "number" ? Math.round(sc * 100) : null, lcp: typeof lcp === "number" ? Math.round(lcp / 100) / 10 : null };
+  } catch { return null; }
+}
+async function siteCheck(site: string, trade: string) {
+  const s = await openSite(site);
+  return { s, a: c.audit(s, new Date().getFullYear()), scan: c.scan(s, new Date().getFullYear(), trade, s.ms || 0, await psi(s.url)) };
+}
+
 /* ---------- 1. find ---------- */
 /** Load every listed contractor in the next state into the candidate queue. */
 async function loadState(p: Any) {
@@ -120,10 +137,11 @@ async function prepareOne(p: Any) {
   if (!await claim(p.id, ["found"], "checking")) return;
   const skip = (note: string) => save(p.id, { status: "skipped", note });
   try {
-    let findings: c.Finding[] = [], real: string[] = [], score = 5, phone = p.phone || "";
+    let findings: c.Finding[] = [], real: string[] = [], score = 5, phone = p.phone || "", audit: c.Scan | null = null;
     if (p.website) {
-      let s: c.Site; try { s = await openSite(p.website); } catch { return skip("Could not read their website, so nothing was claimed about it"); }
-      const a = c.audit(s, new Date().getFullYear());
+      let chk: Awaited<ReturnType<typeof siteCheck>>;
+      try { chk = await siteCheck(p.website, p.trade); } catch { return skip("Could not read their website, so nothing was claimed about it"); }
+      const { s, a } = chk; audit = chk.scan;
       if (!a.ok) return skip(a.reason!);
       if (a.score < c.FIT) return save(p.id, { status: "skipped", score: a.score, findings: a.findings, note: "Their website is already in good shape" });
       findings = a.findings; score = a.score; phone ||= c.fmtPhone(c.phoneIn((s.html.match(/tel:([^"'>]+)/i) || [])[1] || "")) || c.fmtPhone(c.phoneIn(a.text));
@@ -132,17 +150,31 @@ async function prepareOne(p: Any) {
     }
     if (!phone) return skip("No public phone number for the demo");
     const who: c.P = { business: p.business, trade: p.trade, city: p.city || "", state: p.state || "", website: p.website || "", email: p.email, phone };
-    const services = real.length >= 2 ? real : c.TRADES[p.trade].services, demo = c.demoFor(who, services);
+    const services = real.length >= 2 ? real : c.TRADES[p.trade].services, demo = { ...c.demoFor(who, services), audit };
     const invite = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
     await db("qn_contracts", "POST", { invite, demo }, "return=minimal");
-    const m = c.emailFor(who, findings, real, demo.headline, DEMO + invite);
-    await save(p.id, { status: "drafted", score, findings, phone, services: services.join("|"), why: findings.map((f) => f.text).join(" ") || "Their public listing has no website.", invite, ...m });
+    const m = c.emailFor(who, findings, real, demo.headline, DEMO + invite, audit);
+    await save(p.id, { status: "drafted", score, findings, phone, audit, services: services.join("|"), why: findings.map((f) => f.text).join(" ") || "Their public listing has no website.", invite, ...m });
     await log("drafted", p.email, p.business);
   } catch (e) { await save(p.id, { status: "skipped", note: "Error: " + String((e as Error).message).slice(0, 200) }); }
 }
+/** Drafts made before the site check existed: add the check to the preview and rewrite the unsent email. */
+async function recheckOne(p: Any) {
+  if (!await claim(p.id, ["drafted"], "checking")) return;
+  try {
+    const { scan } = await siteCheck(p.website, p.trade);
+    const k = (await db(`qn_contracts?select=demo&invite=eq.${p.invite}&order_id=is.null`))[0];
+    if (!k) return save(p.id, { status: "drafted", audit: { skipped: true } });
+    await db(`qn_contracts?invite=eq.${p.invite}`, "PATCH", { demo: { ...k.demo, audit: scan } }, "return=minimal");
+    const who: c.P = { business: p.business, trade: p.trade, city: p.city || "", state: p.state || "", website: p.website, email: p.email, phone: p.phone };
+    const real = String(p.services || "").split("|").filter((x: string) => !c.TRADES[p.trade].services.includes(x));
+    await save(p.id, { status: "drafted", audit: scan, ...c.emailFor(who, p.findings || [], real, k.demo.headline, DEMO + p.invite, scan) });
+  } catch { await save(p.id, { status: "drafted", audit: { skipped: true } }); }
+}
 async function prepare() {
   const rows = await db("qn_prospects?select=*&status=eq.found&order=created_at.asc&limit=5");
-  await Promise.all(rows.map(prepareOne));
+  const old = rows.length < 5 ? await db(`qn_prospects?select=*&status=eq.drafted&audit=is.null&website=not.is.null&invite=not.is.null&order=score.desc&limit=${5 - rows.length}`) : [];
+  await Promise.all([...rows.map(prepareOne), ...old.map(recheckOne)]);
   await setPilot({ last_prepare: now() });
   return { checked: rows.length };
 }

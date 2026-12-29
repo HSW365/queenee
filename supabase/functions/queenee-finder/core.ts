@@ -107,7 +107,7 @@ Advertisement for website design services
 377 Valley Rd, Unit #2747, Clifton, NJ 07013
 To stop receiving offers, reply "stop."`;
 const list = (a: string[]) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-export function emailFor(p: P, findings: Finding[], real: string[], headline: string, link: string) {
+export function emailFor(p: P, findings: Finding[], real: string[], headline: string, link: string, scan: Scan | null = null) {
   const top = findings.slice(0, 2).map((f) => f.text);
   const seen = p.website
     ? `I was on ${hostOf(p.website)}${real.length ? ` and saw you do ${list(real.slice(0, 3).map((s) => s.toLowerCase()))}` : ""}. ${top.join(" ")}`
@@ -116,27 +116,95 @@ export function emailFor(p: P, findings: Finding[], real: string[], headline: st
 
 ${seen}
 
-I built you a private preview of a new homepage. It works on a phone and lets homeowners ask for an estimate right on the page.
+${scan ? auditLines(scan) + "\n\n" : ""}I built you a private preview of a new homepage. It works on a phone, has tap-to-call and lets homeowners ask for an estimate right on the page.
 
-YOUR PREVIEW: ${headline}
+YOUR PREVIEW${scan ? " AND SITE CHECK" : ""}: ${headline}
 ${link}
 
 I'm Elvin Torres Sr., a U.S. Army veteran and owner of HSW365 Media in New Jersey. If you like it, there are two ways to start:
 - Website: $1,500 total, $750 down, $750 before launch. Service pages, an on-site estimate form and a review before launch.
 - Full Bundle: $3,500 total, $1,750 down. The website plus CallTwin (every missed call becomes a lead), Estimates365 (itemized estimates on your letterhead) and SECURED365 early access (protection starts when that service launches).
 
-Choose "Start my build" in the preview to pick one. The photos and wording are stand-ins until you send yours. Keep the link private.
+Ready to start today? Choose "Start my build" in the preview, pick one, and your new site is built on the spot. You look it over before anything goes public. The photos and wording are stand-ins until you send yours. Keep the link private.
 
 Want something changed first? Reply with the job you'd like to feature.
 
 ${SIGN}`;
   const followup = `Hi ${p.business} team,
 
-Did you get a chance to look at the homepage preview I made for you?
+Did you get a chance to look at the homepage preview I made for you?${scan && scan.money ? ` It also has the free check of your current site, with my rough estimate of what its gaps may cost you (around ${usd(scan.money.monthly)} a month).` : ""}
 ${link}
 
 The website is $1,500 total with $750 down. Tell me your most popular job and I'll put it front and center.
 
 ${SIGN}`;
-  return { subject: `${p.business}: I made you a homepage preview`, body, followup };
+  return { subject: scan ? `${p.business}: your website check and a new homepage preview` : `${p.business}: I made you a homepage preview`, body, followup };
+}
+
+/* ---------- site audit and lost-money estimate ----------
+   Every check is something the owner can see for themselves on their own homepage.
+   The money figure is an estimate built from the assumptions listed with it, never a measurement. */
+export type Check = { id: string; label: string; ok: boolean; note: string };
+export type Speed = { ms: number; kb: number; score?: number | null; lcp?: number | null; source: string };
+export type Scan = { url: string; checked: string; checks: Check[]; failed: number; total: number; speed: Speed | null; money: Money | null };
+export type Money = { monthly: number; low: number; high: number; yearly: number; lost: number; inputs: { visitors: number; contact: number; close: number; job: number }; shares: Record<string, number>; method: string };
+
+// Typical job size per trade. A stated starting point the owner can change on the page, not a fact about their business.
+export const JOB: Record<string, number> = { landscaper: 1500, gardener: 800, stonemason: 4000, paver: 6000, roofer: 9000, gutters: 1500, painter: 3000, carpenter: 3500, plumber: 600, handyman: 400, builder: 12000, fence: 4000 };
+// Share of would-be customers each gap is assumed to turn away. Our assumptions, shown with the figure.
+export const SHARE: Record<string, number> = { mobile: .2, speed: .15, form: .15, tap: .1, secure: .1, reviews: .05, address: .05, gform: .05 };
+export const BASE = { visitors: 150, contact: .05, close: .3 };
+
+export function lostMoney(failedIds: string[], trade: string, inputs: Partial<Money["inputs"]> = {}): Money | null {
+  const shares: Record<string, number> = {};
+  for (const id of failedIds) if (SHARE[id]) shares[id] = SHARE[id];
+  const keys = Object.keys(shares);
+  if (!keys.length) return null;
+  const lost = Math.min(.5, 1 - keys.reduce((k, id) => k * (1 - shares[id]), 1));
+  const i = { ...BASE, job: JOB[trade] || 2000, ...inputs };
+  const raw = i.visitors * i.contact * lost * i.close * i.job, r = (n: number) => Math.max(50, Math.round(n / 50) * 50);
+  return { monthly: r(raw), low: r(raw * .5), high: r(raw * 1.5), yearly: r(raw * 12), lost: Math.round(lost * 100), inputs: i, shares,
+    method: "Visitors a month × share who reach out × share the gaps turn away × share of estimates that become jobs × average job." };
+}
+
+/** A full check of the homepage. responseMs is how long their server took to send the whole page to us. */
+export function scan(s: Site, year: number, trade: string, responseMs: number, psi: { score: number | null; lcp: number | null } | null = null): Scan {
+  const html = s.html, text = plain(html), host = hostOf(s.url), links = (html.match(/<a\b[\s\S]*?<\/a>/gi) || []).join(" ");
+  const kb = Math.round(new TextEncoder().encode(html).length / 1024);
+  const years = [...text.matchAll(/(?:©|copyright)[^0-9]{0,40}((?:19|20)\d{2})(?:\s*[-–]\s*((?:19|20)\d{2}))?/gi)].map((m) => Number(m[2] || m[1]));
+  const y = years.length ? Math.max(...years) : 0;
+  const builder = host.match(/\.(wixsite|weebly|godaddysites|square|webador|business|jimdosite|wordpress|blogspot)\.(com|site)$/);
+  const slow = psi?.lcp != null ? psi.lcp > 4 : responseMs > 3000;
+  const speedNote = psi?.lcp != null
+    ? `Google's mobile test: the main content took ${psi.lcp.toFixed(1)} seconds to show${psi.score != null ? `, speed score ${psi.score} out of 100` : ""}.`
+    : `Your server took ${(responseMs / 1000).toFixed(1)} seconds to send the homepage when we checked.`;
+  const c = (id: string, label: string, ok: boolean, bad: string, good: string): Check => ({ id, label, ok, note: ok ? good : bad });
+  const checks: Check[] = [
+    c("mobile", "Works on phones", /<meta\b[^>]*name\s*=\s*["']?viewport/i.test(html) || /<frameset/i.test(html), "The page isn't set up for phones, so people have to pinch and zoom to read it.", "The page is set up to fit a phone screen."),
+    c("speed", "Loads fast", !slow, speedNote + " Past 3 seconds, many people give up and go back to the search results.", speedNote),
+    c("secure", "Secure (https)", !s.httpsFailed && s.url.startsWith("https:"), "The site didn't load over a secure https connection, so some browsers show a 'Not secure' warning.", "The site loads over a secure https connection."),
+    c("tap", "Tap-to-call phone number", /href\s*=\s*["']?\s*tel:/i.test(html), "The phone number isn't tap-to-call, so someone on a phone has to copy it down to reach you.", "Visitors on a phone can tap to call you."),
+    c("form", "Estimate or quote request", (/<form\b/i.test(html) && !/docs\.google\.com\/forms|forms\.gle/i.test(html)) || /<iframe\b[^>]*(form|quote|estimate)/i.test(html), "There's no estimate or quote form on the homepage, so people who don't want to call have no easy way to ask.", "Visitors can ask for an estimate right on the page."),
+    c("reviews", "Reviews shown", /\b(testimonials?|reviews?|five[- ]star|5[- ]star|what (our )?(customers|clients) say)\b/i.test(text), "The homepage doesn't show any customer reviews, which is one of the first things homeowners look for.", "Customer reviews are on the page."),
+    c("title", "Page title for Google", ((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim().length >= 10, "The page has no real title, which is the headline Google shows for you in search results.", "The page has a title Google can show."),
+    c("description", "Search description", /<meta\b[^>]*name\s*=\s*["']?description["']?[^>]*content\s*=\s*["'][^"']{30,}/i.test(html) || /<meta\b[^>]*content\s*=\s*["'][^"']{30,}["'][^>]*name\s*=\s*["']?description/i.test(html), "There's no search description, so Google picks random words from the page to show under your name.", "The page tells Google what to show under your name."),
+    c("address", "Your own web address", !builder, builder ? `The site is on a free ${builder[1]} address instead of your own domain name.` : "", "The site is on your own web address."),
+    c("year", "Kept up to date", !(y && y <= year - 2), `The copyright line still says ${y}, which tells visitors the site hasn't been touched in a while.`, "Nothing on the homepage looks out of date."),
+  ];
+  if (/docs\.google\.com\/forms|forms\.gle/i.test(html)) checks.push(c("gform", "Form stays on your site", false, "The request form sends people off your site to Google Forms.", ""));
+  // A page that is mostly script can't be judged on content, so only the checks that don't depend on the text are kept.
+  const judged = text.length < 250 ? checks.filter((x) => ["mobile", "speed", "secure", "address", "title", "description"].includes(x.id)) : checks;
+  const failed = judged.filter((x) => !x.ok);
+  return { url: s.url, checked: new Date().toISOString(), checks: judged, failed: failed.length, total: judged.length,
+    speed: { ms: responseMs, kb, score: psi?.score ?? null, lcp: psi?.lcp ?? null, source: psi ? "Google PageSpeed Insights, mobile" : "Our own timing of your homepage" },
+    money: lostMoney(failed.map((x) => x.id), trade) };
+}
+const usd = (n: number) => "$" + n.toLocaleString("en-US");
+/** The two lines the first email adds: the check result and the estimate, each labeled for what it is. */
+export function auditLines(a: Scan | null) {
+  if (!a) return "";
+  const head = `I ran a free check of your homepage: ${a.failed} of ${a.total} things homeowners and Google look for need work.`;
+  return a.money
+    ? `${head} By my rough estimate, those gaps could be costing you around ${usd(a.money.monthly)} a month in jobs. That's an estimate, not a measurement: the math and my assumptions are in your preview, and you can put in your own numbers.`
+    : head + " The full check is at the top of your preview.";
 }

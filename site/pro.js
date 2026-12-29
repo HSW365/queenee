@@ -39,6 +39,21 @@ const UPS=[['QUEENEE','Your website','$1,500 website, or $3,500 with everything'
  ['SECURED365','Cyber protection','Plans from $9.99 a month','Protects your business email, logins and customer information from hackers and scams.','https://hsw365.net/products/secured365-guard-24-7-ai-cyber-protection'],
  ['Google SEO','Show up on Google Maps','$99 a month, free audit first','We set up and fill out your Google Business Profile, cover your whole service area, build a page for each service and help real customers leave reviews, so people nearby find you first.','https://hsw365.net/pages/google-maps-ranking']];
 function ups(d){return '<section class="b ups" id="signup"><div class="w"><p class="where">From HSW365 Media, for '+esc(d.business)+'</p><div class="sh"><h2>Sign up in one tap</h2></div><p class="lede">Pick what you want. Each button takes you straight to the sign-up.</p><div class="upg">'+UPS.map(u=>'<div class="up"><h3>'+u[0]+'</h3><b>'+u[1]+'</b><strong>'+u[2]+'</strong><p>'+u[3]+'</p>'+(u[4]||!d.email?'<a class="btn a" target="_blank" rel="noopener" href="'+(u[4]||'https://hsw365.net/products/queenee-website-build')+'">Sign up for '+u[0]+'</a>':'<button type="button" class="btn a" data-go="join">Start my website</button>')+'</div>').join('')+'</div></div></section>'}
+/* Free check of the owner's current website, shown above the preview. The money figure is an estimate from stated assumptions the owner can change. */
+const GAP={mobile:'Not set up for phones',speed:'Slow to load',form:'No estimate form',tap:'Phone not tap-to-call',secure:'No secure connection',reviews:'No reviews shown',address:'Free builder address',gform:'Form leaves your site'};
+function lost(a,v,j){const sh=Object.values(a.money.shares),k=Math.min(.5,1-sh.reduce((n,x)=>n*(1-x),1)),i=a.money.inputs,raw=v*i.contact*k*i.close*j,r=n=>Math.max(50,Math.round(n/50)*50);return{m:r(raw),lo:r(raw*.5),hi:r(raw*1.5),y:r(raw*12)}}
+function report(d){
+ const a=d.audit;if(!a||!a.checks)return '';
+ const host=String(a.url||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/.*$/,''),when=new Date(a.checked).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+ const rows=[...a.checks].sort((x,y)=>x.ok-y.ok).map(c=>'<li class="'+(c.ok?'ok':'no')+'"><i aria-hidden="true">'+(c.ok?'&#10003;':'&#10005;')+'</i><div><b>'+esc(c.label)+'</b><span>'+esc(c.note)+'</span></div><em>'+(c.ok?'Passed':'Needs work')+'</em></li>').join('');
+ const M=a.money,i=M&&M.inputs,L=M&&lost(a,i.visitors,i.job);
+ const box=M?'<div class="rmoney" id="rmoney"><p class="k">Estimated jobs these gaps cost you</p><p class="big"><span id="rm">'+money(L.m)+'</span><small>a month</small></p><p class="rng">Likely between <b id="rlo">'+money(L.lo)+'</b> and <b id="rhi">'+money(L.hi)+'</b> a month, about <b id="ry">'+money(L.y)+'</b> a year.</p>'+
+  '<div class="rin"><label><span>Website visitors a month</span><input id="rv" type="number" inputmode="numeric" min="0" max="100000" value="'+i.visitors+'"></label><label><span>Your average job ($)</span><input id="rj" type="number" inputmode="numeric" min="0" max="1000000" step="50" value="'+i.job+'"></label></div>'+
+  '<details><summary>How we got this number</summary><p>'+esc(M.method)+'</p><ul><li>Visitors a month: <b>'+i.visitors+'</b> (our starting guess; put in yours)</li><li>Visitors who reach out: <b>'+Math.round(i.contact*100)+'%</b></li><li>Estimates that become jobs: <b>'+Math.round(i.close*100)+'%</b></li><li>Average job: <b>'+money(i.job)+'</b> (a typical figure for this trade; put in yours)</li>'+Object.entries(M.shares).map(([k,v])=>'<li>'+esc(GAP[k]||k)+': turns away about <b>'+Math.round(v*100)+'%</b></li>').join('')+'<li>All gaps together are capped at <b>50%</b> of would-be customers.</li></ul><p>These are our assumptions, not measurements of your business. Change the numbers above to see your own estimate.</p></details></div>'
+  :'<div class="rmoney"><p class="k">Your site passed the money checks</p><p class="rng">The gaps we found are about how Google shows you. Your new site fixes those too.</p></div>';
+ return '<section class="rpt" id="report" aria-labelledby="rh"><div class="w"><p class="where">Free website check for '+esc(d.business)+' &middot; '+esc(host)+' &middot; '+esc(when)+'</p><div class="rgrid"><div><h2 id="rh">'+a.failed+' of '+a.total+' things on your website need work</h2><p class="lede">We looked at your homepage the way a homeowner and Google see it. Here is what we found.</p><ol class="rlist">'+rows+'</ol><p class="src">Speed: '+esc(a.speed?a.speed.source:'not measured')+'. Every result is something you can check on your own homepage.</p></div>'+
+ '<aside>'+box+'<div class="ract"><p><b>Your new homepage is already built below.</b> It works on phones, has tap-to-call and takes estimate requests on the page.</p><button type="button" class="btn a" data-go="join">Fix it today: start my build</button><a class="btn o" href="#top">See my new homepage</a><p class="fine">Website $1,500 ($750 to start) or Full Bundle $3,500 ($1,750 to start). You look your site over before anything goes public.</p></div></aside></div></div></section>'
+}
 function page(d,m){
  const ph=shots(d),names=d.services.map(s=>s.name),low=and(names.map(x=>x.toLowerCase())),draft=m!=='live',est=d.free?'Get a free estimate':'Request an estimate',towns=d.towns.length?d.towns:[d.area];
  const cell=(b,s,c='')=>'<div class="'+c+'"><b>'+b+'</b><span>'+s+'</span></div>',plate=[];
@@ -73,7 +88,7 @@ function draw(){
  let f=$('#font');if(!f){f=document.createElement('link');f.id='font';f.rel='stylesheet';document.head.append(f)}const u='https://fonts.googleapis.com/css2?family='+FONT[D.look]+'&display=swap';if(f.href!==u)f.href=u;
  let j=$('#ld');if(!j){j=document.createElement('script');j.id='ld';j.type='application/ld+json';document.head.append(j)}
  j.textContent=mode==='live'?JSON.stringify({'@context':'https://schema.org','@type':'HomeAndConstructionBusiness',name:D.business,telephone:D.phone,email:D.email||undefined,areaServed:D.towns.length?D.towns:D.area,description:$('meta[name=description]').content,makesOffer:D.services.map(s=>({'@type':'Offer',itemOffered:{'@type':'Service',name:s.name}}))}).replace(/</g,'\\u003c'):'{}';
- app.innerHTML=bar()+page(D,mode);pane(0)
+ app.innerHTML=bar()+(mode==='demo'?report(D):'')+page(D,mode);pane(0)
 }
 
 /* ---------- sign up ---------- */
@@ -163,6 +178,7 @@ document.addEventListener('submit',async e=>{
  }catch(x){if(f.id==='edit')said(x.message);else{s.className='say';s.textContent=x.message}if(f.id==='join')b.textContent='Build my website'}finally{b.disabled=false}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+document.addEventListener('input',e=>{if(!['rv','rj'].includes(e.target.id)||!D||!D.audit||!D.audit.money)return;const v=Math.max(0,Math.min(100000,+$('#rv').value||0)),j=Math.max(0,Math.min(1000000,+$('#rj').value||0)),L=lost(D.audit,v,j);$('#rm').textContent=money(L.m);$('#rlo').textContent=money(L.lo);$('#rhi').textContent=money(L.hi);$('#ry').textContent=money(L.y)});
 (async()=>{
  try{
   if(ST){D=norm(ST.data);mode='live';draw();api('open',{s:slug}).then(x=>{D=norm(x.data);if(!$('#ov'))draw()}).catch(()=>{});return}
