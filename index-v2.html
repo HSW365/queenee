@@ -779,9 +779,10 @@ textarea.field{min-height:84px;resize:vertical}
   if(location.hash==='#signup')open();
   {const b=new URLSearchParams(location.search).get('buy');if(['voice','website','bundle','video'].includes(b))open(b)}
 
+  fetch(C.api).catch(()=>{}); // wake the free helper
   async function api(body){
     if(order&&order.local)return {};
-    const ac=new AbortController();const t=setTimeout(()=>ac.abort(),30000);
+    const ac=new AbortController();const t=setTimeout(()=>ac.abort(),75000);
     try{
       const r=await fetch(C.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});
       const d=await r.json().catch(()=>({}));
